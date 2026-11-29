@@ -5,16 +5,24 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Flame,
   Gift,
   Heart,
   LogOut,
   Mail,
   Phone,
+  Search,
   ShoppingCart,
   User,
+  X,
 } from "lucide-react";
 import Shop from "./shop";
 import Tree from "./Tree";
+import ProductCheckout from "./ProductCheckout";
+import MyPage from "./MyPage";
+
+// ★ 첨부하신 이미지를 public/chalet-hero.jpg 로 저장해 주세요.
+const CHALET_HERO_IMG = "/hero2.png";
 
 const PRODUCTS = [
   {
@@ -56,7 +64,7 @@ const TREES = [
     id: 101,
     name: "골드 리본 미니 트리",
     desc: "고급스러운 골드 오너먼트가 돋보이는 트리",
-    price: 45000,
+    price: 95000,
     img: "/tree1.png",
     cat: "트리",
   },
@@ -64,7 +72,7 @@ const TREES = [
     id: 102,
     name: "레드 베리 미니 트리",
     desc: "클래식한 레드 포인트 오너먼트 트리",
-    price: 42000,
+    price: 108000,
     img: "/tree2.png",
     cat: "트리",
   },
@@ -72,7 +80,7 @@ const TREES = [
     id: 103,
     name: "블루 앤 실버 미니 트리",
     desc: "세련된 쿨톤의 블루 실버 미니 트리",
-    price: 48000,
+    price: 108000,
     img: "/tree3.png",
     cat: "트리",
   },
@@ -80,7 +88,7 @@ const TREES = [
     id: 104,
     name: "클래식 레드 빅 트리",
     desc: "풍성한 선물 상자와 화려한 대형 트리",
-    price: 159000,
+    price: 259000,
     img: "/tree4.png",
     cat: "트리",
   },
@@ -88,7 +96,7 @@ const TREES = [
     id: 105,
     name: "화이트 눈꽃 블루 트리",
     desc: "눈 내린 듯한 화이트와 블루의 조화",
-    price: 145000,
+    price: 345000,
     img: "/tree5.png",
     cat: "트리",
   },
@@ -96,7 +104,7 @@ const TREES = [
     id: 106,
     name: "럭셔리 골드 레드 대형 트리",
     desc: "웅장한 로비에 어울리는 럭셔리 트리",
-    price: 299000,
+    price: 6000000,
     img: "/tree6.png",
     cat: "트리",
   },
@@ -104,8 +112,16 @@ const TREES = [
     id: 107,
     name: "로열 블루 실버 대형 트리",
     desc: "우아하고 차가운 느낌의 대형 트리",
-    price: 310000,
+    price: 4000000,
     img: "/tree7.png",
+    cat: "트리",
+  },
+  {
+    id: 108,
+    name: "스노우 웜골드 대형 트리",
+    desc: "눈 덮인 풍성한 가지 위로 따뜻한 골드 조명과 다채로운 컬러 오너먼트, 빛나는 별 장식이 어우러져 포근하고 화려한 분위기를 연출하는 대형 트리",
+    price: 31000000,
+    img: "/tree8.png",
     cat: "트리",
   },
 ];
@@ -121,6 +137,195 @@ const load = (k, d) => {
   }
 };
 
+/* ============================================================
+   1. 실시간 눈 내림(Snowfall) Canvas 엔진 (슬라이드 1용)
+   ============================================================ */
+const SNOW_PRESETS = {
+  gentle: {
+    label: "살랑살랑",
+    count: 85,
+    speedMul: 1.0,
+    wind: 0.35,
+    sway: 0.55,
+  },
+  heavy: { label: "함박눈", count: 180, speedMul: 1.55, wind: 0.5, sway: 0.75 },
+  blizzard: {
+    label: "흩날림",
+    count: 145,
+    speedMul: 1.85,
+    wind: 2.1,
+    sway: 1.15,
+  },
+  stop: { label: "멈춤", count: 0, speedMul: 0, wind: 0, sway: 0 },
+};
+
+function HeroSnowfall({ preset = "gentle" }) {
+  const canvasRef = useRef(null);
+  const presetRef = useRef(preset);
+  presetRef.current = preset;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    let width = 0;
+    let height = 0;
+    let rafId = null;
+    let flakes = [];
+
+    const makeFlake = (randomY = true) => ({
+      x: Math.random() * width,
+      y: randomY ? Math.random() * height : -10 - Math.random() * 40,
+      r: 1.2 + Math.random() * 2.8, // 1.2px ~ 4.0px
+      speed: 0.8 + Math.random() * 1.7, // 0.8 ~ 2.5
+      alpha: 0.3 + Math.random() * 0.5, // 0.3 ~ 0.8
+      phase: Math.random() * Math.PI * 2,
+      freq: 0.008 + Math.random() * 0.014,
+    });
+
+    const syncCount = () => {
+      const target = SNOW_PRESETS[presetRef.current]?.count ?? 0;
+      if (flakes.length < target) {
+        while (flakes.length < target) flakes.push(makeFlake(true));
+      } else if (flakes.length > target) {
+        flakes = flakes.slice(0, target);
+      }
+    };
+
+    const resize = () => {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = parent.clientWidth;
+      height = parent.clientHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      syncCount();
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    const tick = () => {
+      const cfg = SNOW_PRESETS[presetRef.current] || SNOW_PRESETS.gentle;
+      syncCount();
+      ctx.clearRect(0, 0, width, height);
+
+      if (cfg.count > 0) {
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += f.freq;
+          f.y += f.speed * cfg.speedMul;
+          f.x += cfg.wind + Math.sin(f.phase) * cfg.sway;
+
+          if (f.y > height + 8) {
+            f.y = -8;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 8) f.x = -8;
+          if (f.x < -8) f.x = width + 8;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 252, 245, ${f.alpha})`;
+          ctx.fill();
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    tick();
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  return (
+    <canvas ref={canvasRef} className="yh-snow-canvas" aria-hidden="true" />
+  );
+}
+
+/* ============================================================
+   2. Web Audio API 기반 장작불 ASMR 훅
+   ============================================================ */
+function useFireplaceAsmr() {
+  const [playing, setPlaying] = useState(false);
+  const ctxRef = useRef(null);
+  const nodesRef = useRef([]);
+
+  const stop = useCallback(() => {
+    nodesRef.current.forEach((n) => {
+      try {
+        n.stop?.();
+        n.disconnect?.();
+      } catch {
+        /* ignore */
+      }
+    });
+    nodesRef.current = [];
+    if (ctxRef.current) {
+      ctxRef.current.close().catch(() => {});
+      ctxRef.current = null;
+    }
+    setPlaying(false);
+  }, []);
+
+  const toggle = useCallback(() => {
+    if (playing) {
+      stop();
+      return;
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    const ctx = new AudioCtx();
+    ctxRef.current = ctx;
+
+    // 1) 따뜻한 저음 벽난로 럼블
+    const bufferSize = ctx.sampleRate * 3;
+    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      data[i] = (lastOut + 0.02 * white) / 1.02;
+      lastOut = data[i];
+      // 간헐적 타닥타닥 크래클
+      if (Math.random() < 0.00045) {
+        data[i] += (Math.random() * 2 - 1) * 0.75;
+      }
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuffer;
+    noise.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 680;
+
+    const gain = ctx.createGain();
+    gain.gain.value = 0.28;
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start();
+
+    nodesRef.current = [noise, filter, gain];
+    setPlaying(true);
+  }, [playing, stop]);
+
+  useEffect(() => stop, [stop]);
+
+  return { playing, toggle };
+}
+
+/* ============================================================
+   3. 기존 창문 눈 내림 Canvas (슬라이드 2용)
+   ============================================================ */
 function WindowSnow() {
   const ref = useRef(null);
   useEffect(() => {
@@ -132,7 +337,7 @@ function WindowSnow() {
       h = c.height = c.clientHeight;
     };
     resize();
-    addEventListener("resize", resize);
+    window.addEventListener("resize", resize);
     const flakes = Array.from({ length: 70 }, () => ({
       x: Math.random(),
       y: Math.random(),
@@ -160,12 +365,227 @@ function WindowSnow() {
     tick();
     return () => {
       cancelAnimationFrame(raf);
-      removeEventListener("resize", resize);
+      window.removeEventListener("resize", resize);
     };
   }, []);
   return <canvas ref={ref} className="window-snow" />;
 }
 
+/* ============================================================
+   4. 2-슬라이드 인터랙티브 히어로 헤더 + 하단 바로가기 띠
+   ============================================================ */
+const SUB_CHIPS = [
+  "클래식 노르딕 전나무",
+  "프리미엄 풀세트",
+  "핸드메이드 오너먼트",
+  "웜골드 전구",
+];
+
+function HeroSlider({ onGoTree, onGoShop }) {
+  const [slide, setSlide] = useState(0);
+  const [snowPreset, setSnowPreset] = useState("gentle");
+  const [activeChip, setActiveChip] = useState(SUB_CHIPS[0]);
+  const { playing: asmrOn, toggle: toggleAsmr } = useFireplaceAsmr();
+  const touchStartX = useRef(null);
+
+  const prevSlide = () => setSlide((s) => (s === 0 ? 1 : 0));
+  const nextSlide = () => setSlide((s) => (s === 1 ? 0 : 1));
+
+  const onTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+  const onTouchEnd = (e) => {
+    if (touchStartX.current === null) return;
+    const diff = touchStartX.current - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 45) {
+      diff > 0 ? nextSlide() : prevSlide();
+    }
+    touchStartX.current = null;
+  };
+
+  return (
+    <header className="hero">
+      <div
+        className="hero-carousel"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
+        <div
+          className="hero-track"
+          style={{ transform: `translateX(-${slide * 100}%)` }}
+        >
+          {/* ===== SLIDE 1: Yuletide Hearth 인터랙티브 샬레 히어로 ===== */}
+          <div className="hero-slide yh-slide">
+            <img
+              className="yh-bg"
+              src={CHALET_HERO_IMG}
+              alt="눈 내리는 크리스마스 샬레 인테리어와 시그니처 트리"
+            />
+            <div className="yh-vignette" aria-hidden="true" />
+            <HeroSnowfall preset={snowPreset} />
+
+            {/* 우측 상단 글래스모피즘 컨트롤 바 */}
+            <div
+              className="yh-controls"
+              role="group"
+              aria-label="눈 내림 및 사운드 제어"
+            >
+              <div className="yh-preset-group">
+                {Object.entries(SNOW_PRESETS).map(([key, item]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`yh-ctrl-btn${snowPreset === key ? " is-active" : ""}`}
+                    onClick={() => setSnowPreset(key)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <span className="yh-ctrl-divider" aria-hidden="true" />
+              <button
+                type="button"
+                className={`yh-asmr-btn${asmrOn ? " is-playing" : ""}`}
+                onClick={toggleAsmr}
+                aria-pressed={asmrOn}
+              >
+                <Flame size={14} className="yh-flame-icon" />
+                <span>장작불 ASMR</span>
+                {asmrOn && (
+                  <span className="yh-eq" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                )}
+              </button>
+            </div>
+
+            {/* 좌측 텍스트 & CTA */}
+            <div className="yh-content">
+              <div className="yh-tag">
+                <span className="yh-gold-dot" aria-hidden="true" />
+                <span>2024 YULETIDE COLLECTION • 한정 수량 오픈</span>
+              </div>
+
+              <h1 className="yh-headline">
+                창밖으로 하얗게 흩날리는 설렘,
+                <br />
+                올겨울 우리 집을 밝혀줄 시그니처 트리
+              </h1>
+
+              <p className="yh-subcopy">
+                포근한 모닥불과 깊은 전나무 향기 가득한 크리스마스 마켓에서
+                당신의 공간을 가장 따스하게 채워줄 마스터피스 트리를 만나보세요.
+              </p>
+
+              <div className="yh-cta-group">
+                <button
+                  type="button"
+                  className="yh-btn-primary"
+                  onClick={onGoTree}
+                >
+                  <span>트리 상품 보러가기</span>
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* ===== SLIDE 2: 기존 크리스마스 거실 배너 ===== */}
+          <div className="hero-slide legacy-slide">
+            <div className="scene">
+              <img src="/hero.png" alt="크리스마스 거실" />
+              <WindowSnow />
+              <div className="scene-title">
+                <h2 className="st-main">
+                  <i>❄</i>Christmas
+                  <br />
+                  Market<i>❄</i>
+                </h2>
+                <button type="button" className="st-cta" onClick={onGoShop}>
+                  SHOP THE MARKET <ArrowRight size={14} />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 좌우 슬라이드 전환 화살표 */}
+        <button
+          type="button"
+          className="hero-nav-arrow left"
+          onClick={prevSlide}
+          aria-label="이전 배너"
+        >
+          <ChevronLeft size={20} />
+        </button>
+        <button
+          type="button"
+          className="hero-nav-arrow right"
+          onClick={nextSlide}
+          aria-label="다음 배너"
+        >
+          <ChevronRight size={20} />
+        </button>
+
+        {/* 하단 페이지네이션 닷 */}
+        <div
+          className="hero-dots"
+          role="tablist"
+          aria-label="배너 슬라이드 선택"
+        >
+          {[0, 1].map((idx) => (
+            <button
+              key={idx}
+              type="button"
+              role="tab"
+              aria-selected={slide === idx}
+              className={`hero-dot${slide === idx ? " is-active" : ""}`}
+              onClick={() => setSlide(idx)}
+              aria-label={`${idx + 1}번 배너 보기`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* 하단 바로가기 띠 (Sub-bar) */}
+      <div className="hero-subbar">
+        <button
+          type="button"
+          className="subbar-crumb"
+          onClick={onGoTree}
+        ></button>
+
+        <div
+          className="subbar-chips"
+          role="tablist"
+          aria-label="트리 카테고리 바로가기"
+        >
+          {SUB_CHIPS.map((chip) => (
+            <button
+              key={chip}
+              type="button"
+              role="tab"
+              aria-selected={activeChip === chip}
+              className={`subbar-chip${activeChip === chip ? " is-active" : ""}`}
+              onClick={() => {
+                setActiveChip(chip);
+                onGoTree();
+              }}
+            >
+              {chip}
+            </button>
+          ))}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/* ============================================================
+   기존 모달 / 로그인 / 결제 / 푸터 / 파자마 배너 컴포넌트
+   ============================================================ */
 function Modal({ title, onClose, children }) {
   return (
     <div className="overlay" onClick={onClose}>
@@ -276,7 +696,15 @@ function Checkout({ items, total, user, onClose, onPaid }) {
     if (!/^\d{3}$/.test(f.cvc)) return setErr("CVC 3자리를 입력해주세요.");
     setBusy(true);
     setTimeout(
-      () => onPaid({ no: "NM" + Date.now().toString().slice(-8), total }),
+      () =>
+        onPaid({
+          no: "NM" + Date.now().toString().slice(-8),
+          total,
+          itemName:
+            items.length > 1
+              ? `${items[0].name} 외 ${items.length - 1}건`
+              : items[0]?.name || "",
+        }),
       1300,
     );
   };
@@ -342,7 +770,6 @@ function Checkout({ items, total, user, onClose, onPaid }) {
   );
 }
 
-// ✏️ 공통 푸터 컴포넌트
 function Footer({ onGoPage, onOpenView, user, wishCount, cartCount }) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -361,7 +788,6 @@ function Footer({ onGoPage, onOpenView, user, wishCount, cartCount }) {
     <footer className="site-footer" role="contentinfo">
       <div className="sf-inner">
         <div className="sf-top">
-          {/* 1. 브랜드 소개 */}
           <div className="sf-brand">
             <p className="sf-eyebrow">WINTER CURATION · 2026</p>
             <h2 className="sf-logo">christmas-market</h2>
@@ -374,7 +800,6 @@ function Footer({ onGoPage, onOpenView, user, wishCount, cartCount }) {
             </p>
           </div>
 
-          {/* 2. 쇼핑 카테고리 */}
           <div className="sf-col">
             <h3>SHOP</h3>
             <ul>
@@ -401,7 +826,6 @@ function Footer({ onGoPage, onOpenView, user, wishCount, cartCount }) {
             </ul>
           </div>
 
-          {/* 3. 마이 메뉴 */}
           <div className="sf-col">
             <h3>MY MARKET</h3>
             <ul>
@@ -416,14 +840,18 @@ function Footer({ onGoPage, onOpenView, user, wishCount, cartCount }) {
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => onOpenView("auth")}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    user ? onGoPage("mypage") : onOpenView("auth")
+                  }
+                >
                   {user ? `${user.name}님 계정` : "로그인 / 회원가입"}
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* 4. 고객센터 */}
           <div className="sf-col sf-cs">
             <h3>CUSTOMER CARE</h3>
             <a className="sf-tel" href="tel:02-1234-5678">
@@ -445,12 +873,12 @@ function Footer({ onGoPage, onOpenView, user, wishCount, cartCount }) {
           <div className="sf-legal">
             <p className="sf-address">
               <span>상호명: 크리스마스마켓</span>
-              <span>대표자: 홍길동</span>
+              <span>대표자: 김성준</span>
               <span>사업자등록번호: 123-45-67890</span>
               <span>통신판매업신고: 제 2026-서울강남-0000호</span>
               <br />
               <span>주소: 서울특별시 강남구 테헤란로 123, 윈터빌딩 4층</span>
-              <span>개인정보관리책임자: 홍길동</span>
+              <span>개인정보관리책임자: 김성준</span>
             </p>
             <p className="sf-copy">© 2026 christmas-market · Merry Christmas</p>
           </div>
@@ -470,12 +898,163 @@ function Footer({ onGoPage, onOpenView, user, wishCount, cartCount }) {
   );
 }
 
+const BANNERS = [
+  {
+    no: 1,
+    img: "/pajama1.png",
+    title: "크리스마스 파자마 & 홀리데이 슬립웨어",
+    desc: "온 가족의 따뜻하고 포근한 밤을 위한 프리미엄 홈웨어 컬렉션",
+    tags: ["타탄체크", "극세사플리스", "기프트패키지"],
+  },
+  {
+    no: 2,
+    img: "/pajama2.png",
+    title: "패밀리 & 키즈 루돌프 파자마",
+    desc: "온 가족이 함께 입는 부드러운 순면 홀리데이 파자마",
+    tags: ["커플시밀러", "기프트패키지"],
+  },
+  {
+    no: 3,
+    img: "/pajama3.png",
+    title: "커플 시밀러룩 타탄 체크",
+    desc: "클래식 레드 & 그린 타탄 플란넬 셋업",
+    tags: ["타탄체크", "커플시밀러"],
+  },
+  {
+    no: 4,
+    img: "/pajama4.png",
+    title: "노르딕 자카드 니트 & 수면웨어",
+    desc: "포근한 겨울빛을 완성하는 홀리데이 니트 파자마",
+    tags: ["기프트패키지"],
+  },
+  {
+    no: 5,
+    img: "/pajama5.png",
+    title: "프리미엄 극세사 홈웨어 & 로브",
+    desc: "구름처럼 포근한 극세사 파자마 셋업 컬렉션",
+    tags: ["극세사플리스"],
+  },
+  {
+    no: 6,
+    img: "/pajama6.png",
+    title: "포레스트 그린 플리스 셋업",
+    desc: "한정판 홀리데이 에디션 입고",
+    highlight: true,
+    tags: ["극세사플리스", "커플시밀러"],
+  },
+];
+
+const HEADER = {
+  eyebrow: "WARMEST SEASON GREETINGS",
+  title: "2026 HOLIDAY PAJAMA & LOUNGEWEAR",
+  sub: "포근한 연말을 완성하는 크리스마스 한정 파자마 컬렉션. 사랑하는 이들과 함께 입는 따뜻한 설렘을 만나보세요.",
+};
+const FILTERS = [
+  "전체보기",
+  "타탄체크",
+  "극세사플리스",
+  "커플시밀러",
+  "기프트패키지",
+];
+const NOTICE = {
+  badge: "SPECIAL GIFT",
+  text: "5만원 이상 무료 배송 및 크리스마스 전용 쇼핑백 & 선물 카드 증정 이벤트 진행 중",
+};
+
+function BannerImg({ src, alt }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div className="hb-ph">
+        <span>여기에 이미지를 넣어주세요</span>
+        <code>public{src}</code>
+      </div>
+    );
+  }
+  return (
+    <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />
+  );
+}
+
+function HolidayBanner() {
+  const [filter, setFilter] = useState("전체보기");
+
+  const card = (b, cls) => {
+    const dim = filter !== "전체보기" && !b.tags.includes(filter);
+    return (
+      <div key={b.no} className={`hb-card ${cls}${dim ? " is-dim" : ""}`}>
+        <BannerImg src={b.img} alt={b.title} />
+        <span className="hb-shade" aria-hidden="true" />
+        <span className="hb-text">
+          <strong>
+            NO{b.no}. {b.title}
+          </strong>
+          <small className={b.highlight ? "is-hl" : ""}>{b.desc}</small>
+        </span>
+      </div>
+    );
+  };
+
+  const [b1, b2, b3, b4, b5, b6] = BANNERS;
+
+  return (
+    <section className="hb" id="pajama">
+      <header className="hb-head">
+        <p className="hb-eyebrow">{HEADER.eyebrow}</p>
+        <h2>{HEADER.title}</h2>
+        <p className="hb-sub">{HEADER.sub}</p>
+
+        <div className="hb-filters" role="tablist" aria-label="파자마 필터">
+          {FILTERS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={filter === t}
+              className={filter === t ? "is-on" : ""}
+              onClick={() => setFilter(t)}
+            >
+              {t === "전체보기" ? t : `#${t}`}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      {card(b1, "hb-wide")}
+
+      <div className="hb-grid">
+        {card(b2, "hb-tall")}
+        <div className="hb-col hb-col-mid">
+          {card(b3, "")}
+          {card(b4, "")}
+        </div>
+        <div className="hb-col hb-col-right">
+          {card(b5, "hb-r1")}
+          {card(b6, "hb-r2")}
+        </div>
+      </div>
+
+      <div className="hb-notice" id="event-notice">
+        <span className="hb-badge">{NOTICE.badge}</span>
+        <p>{NOTICE.text}</p>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   메인 App 컴포넌트
+   ============================================================ */
 export default function App() {
   const [cart, setCart] = useState(() => load("cm_cart", []));
   const [user, setUser] = useState(() => load("cm_user", null));
   const [page, setPage] = useState("main");
   const [view, setView] = useState(null);
   const [order, setOrder] = useState(null);
+  const [buyItem, setBuyItem] = useState(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const returnPageRef = useRef("main");
   const [wish, setWish] = useState(() =>
     load("cm_wish", []).filter((w) => w && typeof w === "object"),
   );
@@ -493,6 +1072,10 @@ export default function App() {
 
   const closeShop = useCallback(() => setPage("main"), []);
   const closeTree = useCallback(() => setPage("main"), []);
+  const closeCheckout = useCallback(
+    () => setPage(returnPageRef.current || "main"),
+    [],
+  );
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -559,11 +1142,35 @@ export default function App() {
     );
   const goCheckout = () => (user ? setView("checkout") : setView("auth"));
 
+  const buyNow = (id, info = {}) => {
+    const base = ALL_PRODUCTS.find((x) => x.id === id);
+    const item = {
+      id,
+      name: info.name ?? base?.name,
+      price: info.price ?? base?.price,
+      img: info.img ?? base?.img,
+      cat: info.cat ?? base?.cat,
+      desc: info.desc ?? base?.desc,
+    };
+    if (!item.name || typeof item.price !== "number") return;
+    if (page !== "checkout") returnPageRef.current = page;
+    setBuyItem(item);
+    setView(null);
+    setPage("checkout");
+  };
+
   const wishIds = wish.map((w) => w.id);
 
   const goHome = () => {
     setPage("main");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const scrollToSection = (id) => {
+    setPage("main");
+    setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    }, 60);
   };
 
   const scrollTrees = (direction) => {
@@ -578,37 +1185,68 @@ export default function App() {
     }
   };
 
+  const searchResults = searchQuery.trim()
+    ? ALL_PRODUCTS.filter(
+        (p) =>
+          p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          p.desc.toLowerCase().includes(searchQuery.toLowerCase()),
+      )
+    : [];
+
   return (
     <>
+      {/* ===== 상단 GNB 내비게이션 바 ===== */}
       <nav className="nav">
-        <button type="button" className="logo" onClick={goHome}>
-          christmas-market
+        <button type="button" className="gnb-brand" onClick={goHome}>
+          <span className="gnb-brand-main">
+            <strong>St. Nicholas</strong>
+            <small>CHRISTMAS MARKET</small>
+          </span>
+          <span className="gnb-badge">NOËL 2024</span>
         </button>
+
+        <div className="gnb-tabs" role="navigation" aria-label="메인 메뉴">
+          <button
+            type="button"
+            className={`gnb-tab${page === "main" ? " is-active" : ""}`}
+            onClick={goHome}
+          >
+            마켓 홈
+          </button>
+          <button
+            type="button"
+            className={`gnb-tab${page === "tree" ? " is-active" : ""}`}
+            onClick={() => setPage("tree")}
+          >
+            트리 컬렉션
+          </button>
+          <button
+            type="button"
+            className="gnb-tab"
+            onClick={() => scrollToSection("pajama")}
+          >
+            홀리데이 홈파티
+          </button>
+          <button
+            type="button"
+            className={`gnb-tab${page === "shop" ? " is-active" : ""}`}
+            onClick={() => setPage("shop")}
+          >
+            키즈 GIFT
+          </button>
+        </div>
+
         <div className="nav-r">
-          {user ? (
-            <>
-              <span className="nav-user">{user.name}님</span>
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => setUser(null)}
-                aria-label="로그아웃"
-                title="로그아웃"
-              >
-                <LogOut size={20} />
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => setView("auth")}
-              aria-label="로그인"
-              title="로그인"
-            >
-              <User size={20} />
-            </button>
-          )}
+          <button
+            type="button"
+            className={`icon-btn${searchOpen ? " is-on" : ""}`}
+            onClick={() => setSearchOpen((o) => !o)}
+            aria-label="검색"
+            title="검색"
+          >
+            {searchOpen ? <X size={19} /> : <Search size={19} />}
+          </button>
+
           <button
             type="button"
             className="icon-btn"
@@ -616,11 +1254,12 @@ export default function App() {
             aria-label="찜한 상품"
             title="찜한 상품"
           >
-            <Heart size={20} />
+            <Heart size={19} />
             {wish.length > 0 && (
               <span className="icon-badge">{wish.length}</span>
             )}
           </button>
+
           <button
             type="button"
             className="icon-btn"
@@ -628,17 +1267,94 @@ export default function App() {
             aria-label="장바구니"
             title="장바구니"
           >
-            <ShoppingCart size={20} />
+            <ShoppingCart size={19} />
             {count > 0 && <span className="icon-badge">{count}</span>}
           </button>
+
+          <button
+            type="button"
+            className="gnb-avatar"
+            onClick={() => (user ? setPage("mypage") : setView("auth"))}
+            aria-label={user ? `${user.name}님 마이페이지` : "로그인"}
+            title={user ? `${user.name}님 마이페이지` : "로그인"}
+          >
+            {user ? user.name.slice(0, 1) : <User size={17} />}
+          </button>
+
+          {user && (
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => {
+                setUser(null);
+                if (page === "mypage") setPage("main");
+              }}
+              aria-label="로그아웃"
+              title="로그아웃"
+            >
+              <LogOut size={18} />
+            </button>
+          )}
         </div>
       </nav>
+
+      {/* 검색 드롭다운 바 */}
+      {searchOpen && (
+        <div className="gnb-search-bar">
+          <div className="gnb-search-inner">
+            <Search size={16} />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="트리, 머그컵, 향초, 크리스마스 선물을 검색해 보세요..."
+              autoFocus
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="gnb-search-clear"
+                onClick={() => setSearchQuery("")}
+              >
+                지우기
+              </button>
+            )}
+          </div>
+          {searchQuery.trim() && (
+            <div className="gnb-search-results">
+              {searchResults.length === 0 ? (
+                <p className="gnb-search-empty">일치하는 상품이 없습니다.</p>
+              ) : (
+                searchResults.slice(0, 5).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="gnb-search-item"
+                    onClick={() => {
+                      setSearchOpen(false);
+                      setSearchQuery("");
+                      buyNow(item.id);
+                    }}
+                  >
+                    <img src={item.img} alt={item.name} />
+                    <div>
+                      <strong>{item.name}</strong>
+                      <span>{won(item.price)}</span>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {page === "shop" ? (
         <Shop
           products={ALL_PRODUCTS}
           onAdd={add}
           onClose={closeShop}
+          onBuy={buyNow}
           wishIds={wishIds}
           onToggleWish={toggleWish}
         />
@@ -647,27 +1363,48 @@ export default function App() {
           products={TREES}
           onAdd={add}
           onClose={closeTree}
+          onBuy={buyNow}
           wishIds={wishIds}
           onToggleWish={toggleWish}
         />
+      ) : page === "checkout" && buyItem ? (
+        <ProductCheckout
+          item={buyItem}
+          user={user}
+          onClose={closeCheckout}
+          onRequireLogin={() => setView("auth")}
+          onPaid={(o) => {
+            try {
+              localStorage.setItem(
+                "cm_orders",
+                JSON.stringify([...load("cm_orders", []), o]),
+              );
+            } catch {
+              /* 저장 실패해도 결제 흐름은 계속 */
+            }
+          }}
+          onContinue={closeCheckout}
+          onHome={goHome}
+        />
+      ) : page === "mypage" ? (
+        <MyPage
+          user={user}
+          wishCount={wish.length}
+          cartCount={count}
+          onUpdateUser={setUser}
+          onLogout={() => {
+            setUser(null);
+            setPage("main");
+          }}
+          onOpenView={setView}
+          onClose={goHome}
+        />
       ) : (
         <>
-          <header className="hero">
-            <div className="scene">
-              <img src="/hero.png" alt="크리스마스 거실" />
-              <WindowSnow />
-              <div className="scene-title">
-                <h2 className="st-main">
-                  <i>❄</i>Christmas
-                  <br />
-                  Market<i>❄</i>
-                </h2>
-                <button className="st-cta" onClick={() => setPage("shop")}>
-                  SHOP THE MARKET <ArrowRight size={14} />
-                </button>
-              </div>
-            </div>
-          </header>
+          <HeroSlider
+            onGoTree={() => setPage("tree")}
+            onGoShop={() => setPage("shop")}
+          />
 
           <main className="wrap" id="shop">
             <h2 className="section-title">BEST PRESENT</h2>
@@ -675,7 +1412,15 @@ export default function App() {
               {PRODUCTS.map((p) => (
                 <div className="product" key={p.id}>
                   <figure className="pick">
-                    <img src={p.img} alt={p.name} loading="lazy" />
+                    <img
+                      src={p.img}
+                      alt={p.name}
+                      loading="lazy"
+                      className="co-clickable"
+                      tabIndex={0}
+                      onClick={() => buyNow(p.id)}
+                      onKeyDown={(e) => e.key === "Enter" && buyNow(p.id)}
+                    />
                     <button
                       type="button"
                       className={
@@ -746,7 +1491,17 @@ export default function App() {
                       {TREES.map((t) => (
                         <div className="product tree-item" key={t.id}>
                           <figure className="pick">
-                            <img src={t.img} alt={t.name} loading="lazy" />
+                            <img
+                              src={t.img}
+                              alt={t.name}
+                              loading="lazy"
+                              className="co-clickable"
+                              tabIndex={0}
+                              onClick={() => buyNow(t.id)}
+                              onKeyDown={(e) =>
+                                e.key === "Enter" && buyNow(t.id)
+                              }
+                            />
                           </figure>
                           <h3 className="p-name">{t.name}</h3>
                           <p className="p-desc">{t.desc}</p>
@@ -787,6 +1542,8 @@ export default function App() {
                 </div>
               </div>
             </section>
+
+            <HolidayBanner />
           </main>
         </>
       )}
@@ -820,7 +1577,7 @@ export default function App() {
           onClose={() => setView(null)}
           onLogin={(u) => {
             setUser(u);
-            setView(cart.length ? "checkout" : null);
+            setView(page !== "checkout" && cart.length ? "checkout" : null);
           }}
         />
       )}
@@ -925,6 +1682,14 @@ export default function App() {
           user={user}
           onClose={() => setView("cart")}
           onPaid={(o) => {
+            try {
+              localStorage.setItem(
+                "cm_orders",
+                JSON.stringify([...load("cm_orders", []), o]),
+              );
+            } catch {
+              /* 저장 실패 무시 */
+            }
             setOrder(o);
             setCart([]);
             setView("done");

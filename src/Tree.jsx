@@ -5,16 +5,18 @@ import {
   ChevronLeft,
   ChevronRight,
   Heart,
+  ImagePlus,
   Plus,
+  Sparkles,
 } from "lucide-react";
 import "./Tree.css";
 
 const priceLabel = (price) => `₩${price.toLocaleString("ko-KR")}`;
 
-// ✏️ 상단 슬라이더 정보 (public 폴더 기준 이미지 경로로 바꿔주세요)
-// - theme: "white" (어두운 배경 + 흰 글씨) / "black" (밝은 배경 + 검정 글씨)
-// - filterSize: 버튼 클릭 시 아래 목록에서 자동 선택할 크기 ("전체", "미니", "대형")
-// - title을 비워두면 텍스트 없는 이미지 전용 슬라이드로 표시됩니다.
+// ✏️ 구성품 배너 배경 이미지 경로 (public/img/tree/baner.png)
+const PARTS_BANNER_IMG = "/img/tree/baner.png";
+
+// ✏️ 상단 슬라이더 정보 (public 폴더 기준 이미지 경로)
 const HERO_SLIDES = [
   {
     id: 1,
@@ -27,8 +29,8 @@ const HERO_SLIDES = [
   },
   {
     id: 2,
-    img: "/tree4.png", // 👈 두 번째 슬라이드 이미지 경로로 변경하세요 (예: "/tree2.png")
-    theme: "black",
+    img: "/tree6.png",
+    theme: "white",
     title: "크리스마스 쇼핑몰\n크리스마스 대형조형물 제작",
     desc: "대형조형물\n이제 직접 확인하고 준비하세요",
     cta: "바로가기",
@@ -36,7 +38,7 @@ const HERO_SLIDES = [
   },
   {
     id: 3,
-    img: "/tree4.png", // 👈 세 번째 슬라이드 이미지 경로로 변경하세요
+    img: "/tree1.png",
     theme: "white",
     title: "작은 공간에도 따뜻한 겨울\n테이블 미니 트리 컬렉션",
     desc: "원룸·책상·선물용으로 딱 좋은\n감성 미니 트리를 만나보세요",
@@ -56,6 +58,74 @@ const TREE_INFO = {
   107: { size: "대형" },
 };
 
+// ✏️ 트리 구성품 목록 (public/img/tree/ 폴더에 part1.png ~ part8.png로 넣거나 경로를 수정하세요)
+const TREE_PARTS = [
+  {
+    id: 201,
+    category: "오너먼트",
+    name: "클래식 골드 & 레드 볼 오너먼트 (24P)",
+    desc: "유광·무광·글리터 3가지 질감으로 풍성한 볼륨 연출",
+    price: 22000,
+    img: "/img/tree/part1.png",
+  },
+  {
+    id: 202,
+    category: "오너먼트",
+    name: "빈티지 벨벳 리본 오너먼트 세트 (12P)",
+    desc: "트리에 우아한 포인트를 더하는 버건디·그린 벨벳 리본",
+    price: 16500,
+    img: "/img/tree/part2.png",
+  },
+  {
+    id: 203,
+    category: "LED 조명",
+    name: "웜화이트 지네전구 200구 (리모컨 포함)",
+    desc: "은은한 전구색 빛과 8가지 점멸 모드 지원",
+    price: 18500,
+    img: "/img/tree/part3.png",
+  },
+  {
+    id: 204,
+    category: "LED 조명",
+    name: "코퍼 와이어 페어리 라이트 10M",
+    desc: "가지 사이사이에 자연스럽게 감기는 얇은 와이어 조명",
+    price: 12900,
+    img: "/img/tree/part4.png",
+  },
+  {
+    id: 205,
+    category: "탑퍼·스커트",
+    name: "브라스 글리터 별빛 트리 탑퍼",
+    desc: "트리 꼭대기를 화려하게 마무리하는 입체 별 장식",
+    price: 14000,
+    img: "/img/tree/part5.png",
+  },
+  {
+    id: 206,
+    category: "탑퍼·스커트",
+    name: "포근한 케이블 니트 트리 스커트",
+    desc: "트리 받침대를 깔끔하게 가려주는 아이보리 패브릭",
+    price: 26000,
+    img: "/img/tree/part6.png",
+  },
+  {
+    id: 207,
+    category: "오너먼트",
+    name: "화이트 눈꽃 & 솔방울 내추럴 픽 세트",
+    desc: "겨울 숲 분위기를 살려주는 눈꽃·솔방울 장식",
+    price: 15000,
+    img: "/img/tree/part7.png",
+  },
+  {
+    id: 208,
+    category: "탑퍼·스커트",
+    name: "체크 패턴 원형 트리 러그 매트",
+    desc: "선물 상자와 함께 연출하기 좋은 클래식 타탄 매트",
+    price: 24000,
+    img: "/img/tree/part8.png",
+  },
+];
+
 const SORTS = [
   { key: "featured", label: "추천순" },
   { key: "low", label: "낮은 가격순" },
@@ -72,15 +142,52 @@ const getTree = (product) => {
   };
 };
 
+// 이미지 파일이 아직 없을 때 경로를 안내하고, 파일을 넣으면 자동으로 이미지를 띄우는 컴포넌트
+function PartImage({ src, alt, onBuy }) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (!src || failed) {
+    return (
+      <div className="tp-img-placeholder" aria-hidden="true">
+        <ImagePlus size={22} />
+        <span>{src ? `public${src}` : "이미지 추가 예정"}</span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      className="co-clickable"
+      tabIndex={0}
+      onClick={onBuy}
+      onKeyDown={onBuy}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 export default function Tree({
   products = [],
   onAdd,
   onClose,
   wishIds = [],
   onToggleWish,
+  onBuy,
 }) {
   const [size, setSize] = useState("전체");
   const [sortIndex, setSortIndex] = useState(0);
+
+  // 트리 구성품 필터 & 정렬 상태
+  const [partCat, setPartCat] = useState("전체");
+  const [partSortIndex, setPartSortIndex] = useState(0);
+
   const [slideIndex, setSlideIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -97,6 +204,21 @@ export default function Tree({
     if (key === "high") return [...filtered].sort((a, b) => b.price - a.price);
     return filtered;
   }, [trees, size, sortIndex]);
+
+  const partCategories = useMemo(
+    () => ["전체", ...new Set(TREE_PARTS.map((p) => p.category))],
+    [],
+  );
+
+  const visibleParts = useMemo(() => {
+    const filtered = TREE_PARTS.filter(
+      (p) => partCat === "전체" || p.category === partCat,
+    );
+    const key = SORTS[partSortIndex].key;
+    if (key === "low") return [...filtered].sort((a, b) => a.price - b.price);
+    if (key === "high") return [...filtered].sort((a, b) => b.price - a.price);
+    return filtered;
+  }, [partCat, partSortIndex]);
 
   // 슬라이더 자동 재생 (4.5초 간격)
   useEffect(() => {
@@ -138,22 +260,34 @@ export default function Tree({
       ?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const info = (tree) => ({
-    name: tree.name,
-    price: tree.price,
-    img: tree.img,
+  const info = (item) => ({
+    name: item.name,
+    price: item.price,
+    img: item.img || "/tree1.png",
   });
 
-  const handleAdd = (e, tree) => {
+  const handleAdd = (e, item) => {
     e.preventDefault();
     e.stopPropagation();
-    onAdd?.(tree.id, info(tree));
+    onAdd?.(item.id, info(item));
   };
 
-  const handleWish = (e, tree) => {
+  const handleWish = (e, item) => {
     e.preventDefault();
     e.stopPropagation();
-    onToggleWish?.(tree.id, info(tree));
+    onToggleWish?.(item.id, info(item));
+  };
+
+  // ✏️ 상품 이미지 클릭 → 결제 페이지
+  const handleBuy = (e, item) => {
+    if (e.type === "keydown" && e.key !== "Enter") return;
+    e.preventDefault();
+    e.stopPropagation();
+    onBuy?.(item.id, {
+      ...info(item),
+      cat: item.size ? `${item.size} 트리` : item.category,
+      desc: item.desc,
+    });
   };
 
   return (
@@ -238,7 +372,7 @@ export default function Tree({
           )}
         </section>
 
-        {/* 트리 목록 */}
+        {/* 1. 트리 목록 */}
         <section
           className="tp-catalog"
           id="tp-catalog"
@@ -284,7 +418,15 @@ export default function Tree({
               return (
                 <article className="tp-card" key={tree.id}>
                   <div className="tp-card-image">
-                    <img src={tree.img} alt={tree.name} loading="lazy" />
+                    <img
+                      src={tree.img}
+                      alt={tree.name}
+                      loading="lazy"
+                      className="co-clickable"
+                      tabIndex={0}
+                      onClick={(e) => handleBuy(e, tree)}
+                      onKeyDown={(e) => handleBuy(e, tree)}
+                    />
                     <button
                       type="button"
                       className={"tp-fav" + (wished ? " is-active" : "")}
@@ -314,6 +456,136 @@ export default function Tree({
                       type="button"
                       onClick={(e) => handleAdd(e, tree)}
                       aria-label={`${tree.name} 담기`}
+                    >
+                      <Plus size={18} />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 2. 트리 구성품 배너 (public/img/tree/baner.png 배경 적용) */}
+        <section
+          className="tp-parts-banner"
+          id="tp-parts-banner"
+          aria-labelledby="tp-parts-banner-title"
+        >
+          <div
+            className="tp-parts-box"
+            style={{
+              backgroundImage: `linear-gradient(90deg, rgba(251, 250, 246, 0.95) 0%, rgba(251, 250, 246, 0.78) 40%, rgba(251, 250, 246, 0.1) 72%, rgba(251, 250, 246, 0) 100%), url("${PARTS_BANNER_IMG}")`,
+            }}
+          >
+            <div className="tp-parts-copy">
+              <span className="tp-parts-badge">
+                <Sparkles size={13} /> TREE STYLING ESSENTIALS
+              </span>
+              <h2 id="tp-parts-banner-title">
+                트리를 완성하는 <em>오너먼트 &amp; 구성품</em>
+              </h2>
+              <p>
+                전구, 볼 오너먼트, 별빛 탑퍼부터 하단 트리 스커트까지. 선택하신
+                트리와 함께 담으면 배송 한 번으로 손쉽게 연출할 수 있어요.
+              </p>
+              <button
+                type="button"
+                className="tp-parts-link"
+                onClick={() =>
+                  document
+                    .getElementById("tp-parts-catalog")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
+              >
+                구성품 전체 보기 <ArrowRight size={15} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. 트리 구성품 상품 목록 */}
+        <section
+          className="tp-catalog tp-parts-catalog"
+          id="tp-parts-catalog"
+          aria-labelledby="tp-parts-title"
+        >
+          <div className="tp-heading">
+            <p className="tp-eyebrow">ORNAMENTS &amp; ACCESSORIES</p>
+            <h2 id="tp-parts-title">트리 구성품 컬렉션</h2>
+            <p className="tp-sub">
+              트리에 어울리는 조명과 오너먼트를 함께 담아보세요
+            </p>
+          </div>
+
+          <div className="tp-filter-row">
+            <div className="tp-pills">
+              {partCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={partCat === cat ? "is-selected" : ""}
+                  onClick={() => setPartCat(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="tp-sort"
+              onClick={() => setPartSortIndex((i) => (i + 1) % SORTS.length)}
+            >
+              {SORTS[partSortIndex].label}
+              <ChevronDown size={15} />
+            </button>
+          </div>
+
+          <div className="tp-result-line">
+            <span>{partCat === "전체" ? "전체 구성품" : partCat}</span>
+            <span>{visibleParts.length}개 상품</span>
+          </div>
+
+          <div className="tp-grid">
+            {visibleParts.map((part) => {
+              const wished = wishIds.includes(part.id);
+              return (
+                <article className="tp-card" key={part.id}>
+                  <div className="tp-card-image">
+                    <PartImage
+                      src={part.img}
+                      alt={part.name}
+                      onBuy={(e) => handleBuy(e, part)}
+                    />
+                    <button
+                      type="button"
+                      className={"tp-fav" + (wished ? " is-active" : "")}
+                      onClick={(e) => handleWish(e, part)}
+                      aria-label="찜하기"
+                      aria-pressed={wished}
+                    >
+                      <Heart
+                        size={18}
+                        fill={wished ? "currentColor" : "none"}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      className="tp-quick"
+                      onClick={(e) => handleAdd(e, part)}
+                    >
+                      <Plus size={16} /> 장바구니 담기
+                    </button>
+                  </div>
+                  <p className="tp-size">{part.category}</p>
+                  <h3>{part.name}</h3>
+                  {part.desc && <p className="tp-desc">{part.desc}</p>}
+                  <div className="tp-bottom">
+                    <strong>{priceLabel(part.price)}</strong>
+                    <button
+                      type="button"
+                      onClick={(e) => handleAdd(e, part)}
+                      aria-label={`${part.name} 담기`}
                     >
                       <Plus size={18} />
                     </button>

@@ -1,73 +1,145 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=EB+Garamond:wght@500;600;700&family=Gowun+Batang:wght@400;700&family=Mountains+of+Christmas:wght@700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap");
+
 /* ============================================================
-   Christmas Market — 깔끔한 크리스마스 상점 스타일 (Shop 페이지와 같은 톤)
+   Christmas Market — Yuletide Hearth & 기존 마켓 통합 스타일
    ============================================================ */
 :root {
-  --pine: #173d32;
-  --pine-deep: #102e27;
+  --pine: #1b3b2b;
+  --pine-deep: #11281d;
   --cream: #f7f4ec;
-  --paper: #fbfaf6;
-  --gold: #c9a767;
+  --paper: #fbf9f5;
+  --gold: #d4af37;
   --gold-deep: #a08b60;
   --rose: #a24d4b;
   --ink: #292c27;
   --muted: #79786d;
   --line: #e6e1d7;
 }
+
 * {
   box-sizing: border-box;
   margin: 0;
 }
+
 body {
   font-family: "Noto Sans KR", "DM Sans", sans-serif;
   color: var(--ink);
   background: var(--paper);
   min-height: 100vh;
 }
+
 button {
   font-family: inherit;
   cursor: pointer;
   border: 0;
 }
 
-/* ---------- 헤더 ---------- */
+/* ============================================================
+   상단 GNB 내비게이션 바
+   ============================================================ */
 .nav {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 20;
-  height: 64px;
-  padding: 0 5vw;
+  z-index: 30;
+  height: 70px;
+  padding: 0 4vw;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: rgba(251, 250, 246, 0.92);
-  backdrop-filter: blur(10px);
+  gap: 16px;
+  background: rgba(251, 249, 245, 0.94);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
 }
-.logo {
+
+.gnb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   padding: 0;
   background: none;
-  font:
-    400 22px "Gowun Batang",
-    serif;
-  letter-spacing: -0.02em;
-  color: var(--pine);
+  text-align: left;
+  flex-shrink: 0;
 }
-.nav-r {
+
+.gnb-brand-main {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.gnb-brand-main strong {
+  font-family: "EB Garamond", "Gowun Batang", serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--pine);
+  letter-spacing: -0.01em;
+}
+
+.gnb-brand-main small {
+  font-family: "DM Sans", sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--gold-deep);
+  margin-top: 2px;
+}
+
+.gnb-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  color: #8f6f18;
+  font:
+    700 10px "DM Sans",
+    sans-serif;
+  letter-spacing: 0.08em;
+}
+
+.gnb-tabs {
   display: flex;
   align-items: center;
   gap: 4px;
 }
-.nav-user {
-  margin-right: 6px;
-  font-size: 12px;
-  color: var(--muted);
+
+.gnb-tab {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: transparent;
+  color: #3f443d;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
+
+.gnb-tab:hover {
+  background: var(--cream);
+  color: var(--pine);
+}
+
+.gnb-tab.is-active {
+  background: var(--pine);
+  color: #fbf9f5;
+  font-weight: 600;
+}
+
+.nav-r {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
 .icon-btn {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -75,12 +147,15 @@ button {
   color: var(--pine);
   transition: background 0.2s;
 }
-.icon-btn:hover {
+
+.icon-btn:hover,
+.icon-btn.is-on {
   background: var(--cream);
 }
+
 .icon-badge {
   position: absolute;
-  top: 3px;
+  top: 2px;
   right: 1px;
   min-width: 16px;
   height: 16px;
@@ -94,7 +169,656 @@ button {
   text-align: center;
 }
 
-/* ---------- 버튼 ---------- */
+.gnb-avatar {
+  width: 34px;
+  height: 34px;
+  margin-left: 4px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--pine);
+  color: #fbf9f5;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1.5px solid rgba(212, 175, 55, 0.6);
+  transition: transform 0.2s;
+}
+
+.gnb-avatar:hover {
+  transform: scale(1.06);
+}
+
+/* 검색 드롭다운 바 */
+.gnb-search-bar {
+  position: fixed;
+  top: 70px;
+  left: 0;
+  right: 0;
+  z-index: 29;
+  background: rgba(251, 249, 245, 0.98);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 4vw;
+  box-shadow: 0 12px 30px rgba(17, 40, 29, 0.08);
+}
+
+.gnb-search-inner {
+  width: min(720px, 100%);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #ddd6c8;
+  color: var(--pine);
+}
+
+.gnb-search-inner input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.gnb-search-clear {
+  background: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.gnb-search-results {
+  width: min(720px, 100%);
+  margin: 10px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gnb-search-empty {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 10px 0;
+}
+
+.gnb-search-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  text-align: left;
+  transition: border-color 0.2s;
+}
+
+.gnb-search-item:hover {
+  border-color: var(--pine);
+}
+
+.gnb-search-item img {
+  width: 42px;
+  height: 42px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.gnb-search-item strong {
+  display: block;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.gnb-search-item span {
+  font-size: 12px;
+  color: var(--pine);
+  font-weight: 600;
+}
+
+/* ============================================================
+   2-슬라이드 가로 히어로 캐러셀 (Yuletide Hearth + 기존 거실)
+   ============================================================ */
+.hero {
+  padding-top: 90px;
+}
+
+.hero-carousel {
+  position: relative;
+  width: min(1349px, 92%);
+  margin: 0 auto;
+  border-radius: 14px 14px 0 0;
+  overflow: hidden;
+  background: #1c140e;
+  box-shadow: 0 22px 54px rgba(17, 40, 29, 0.16);
+}
+
+.hero-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.65s cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+
+.hero-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: clamp(490px, 64vh, 660px);
+  overflow: hidden;
+}
+
+/* ----- Slide 1: Yuletide Hearth ----- */
+.yh-slide {
+  background: linear-gradient(135deg, #2a1c12 0%, #15100c 100%);
+}
+
+.yh-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.yh-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(
+      95deg,
+      rgba(15, 11, 8, 0.84) 0%,
+      rgba(18, 13, 9, 0.56) 46%,
+      rgba(18, 13, 9, 0.18) 100%
+    ),
+    radial-gradient(
+      circle at 75% 40%,
+      transparent 30%,
+      rgba(10, 8, 6, 0.55) 100%
+    );
+  pointer-events: none;
+}
+
+.yh-snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* 우측 상단 플로팅 글래스모피즘 컨트롤 바 */
+.yh-controls {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(20, 16, 13, 0.48);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(251, 249, 245, 0.2);
+}
+
+.yh-preset-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.yh-ctrl-btn {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(251, 249, 245, 0.82);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.yh-ctrl-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.yh-ctrl-btn.is-active {
+  background: var(--pine);
+  color: #fbf9f5;
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.45);
+}
+
+.yh-ctrl-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(251, 249, 245, 0.22);
+}
+
+.yh-asmr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  color: #f6e2a1;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.yh-asmr-btn:hover {
+  background: rgba(212, 175, 55, 0.26);
+}
+
+.yh-asmr-btn.is-playing {
+  background: rgba(212, 175, 55, 0.32);
+  color: #fff7db;
+  border-color: var(--gold);
+}
+
+.yh-asmr-btn.is-playing .yh-flame-icon {
+  color: #ffb84d;
+  animation: flamePulse 1.2s ease-in-out infinite;
+}
+
+@keyframes flamePulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+}
+
+.yh-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.yh-eq i {
+  display: block;
+  width: 2px;
+  background: #ffd778;
+  border-radius: 2px;
+  animation: eqBar 0.9s ease-in-out infinite;
+}
+
+.yh-eq i:nth-child(1) {
+  height: 5px;
+}
+.yh-eq i:nth-child(2) {
+  height: 10px;
+  animation-delay: 0.2s;
+}
+.yh-eq i:nth-child(3) {
+  height: 7px;
+  animation-delay: 0.4s;
+}
+
+@keyframes eqBar {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* 좌측 텍스트 & CTA */
+.yh-content {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  max-width: 680px;
+  padding: 0 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  color: #fbf9f5;
+}
+
+.yh-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(20, 16, 13, 0.45);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  font:
+    600 11px "DM Sans",
+    "Noto Sans KR",
+    sans-serif;
+  letter-spacing: 0.1em;
+  color: #f4e4b3;
+  margin-bottom: 20px;
+}
+
+.yh-gold-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+}
+
+.yh-headline {
+  font-family: "EB Garamond", "Gowun Batang", serif;
+  font-size: clamp(30px, 3.6vw, 48px);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.45);
+  word-break: keep-all;
+}
+
+.yh-subcopy {
+  margin-top: 18px;
+  max-width: 520px;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: rgba(251, 249, 245, 0.88);
+  word-break: keep-all;
+}
+
+.yh-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.yh-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 24px;
+  border-radius: 8px;
+  background: var(--pine);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 10px 24px rgba(10, 26, 18, 0.35);
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+.yh-btn-primary:hover {
+  background: #234d38;
+  transform: translateY(-1px);
+}
+
+.yh-btn-glass {
+  padding: 14px 24px;
+  border-radius: 8px;
+  background: rgba(251, 249, 245, 0.12);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(251, 249, 245, 0.42);
+  color: #fbf9f5;
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.yh-btn-glass:hover {
+  background: rgba(251, 249, 245, 0.22);
+  border-color: #fbf9f5;
+}
+
+/* ----- Slide 2: 기존 거실 히어로 ----- */
+.legacy-slide .scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: #293d30;
+  container-type: inline-size;
+}
+
+.legacy-slide .scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.window-snow {
+  position: absolute;
+  left: 36.4%;
+  top: 5.77cqw;
+  width: 31.1%;
+  height: 27.86cqw;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.scene-title {
+  position: absolute;
+  left: 6%;
+  top: 8%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2cqw;
+  pointer-events: none;
+}
+
+.st-main {
+  margin-top: 8%;
+  font-family: "Mountains of Christmas", cursive;
+  font-weight: 700;
+  font-size: 9cqw;
+  line-height: 1;
+  background: linear-gradient(to bottom, #fff3c4 0%, #f0c96a 45%, #b8862b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(90, 23, 16, 0.85))
+    drop-shadow(0 3px 14px rgba(0, 0, 0, 0.45));
+}
+
+.st-main i {
+  font-style: normal;
+  font-size: 0.45em;
+  margin: 0 0.3em;
+  vertical-align: middle;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  animation: twinkle 2.4s infinite;
+}
+
+.st-main i:last-child {
+  animation-delay: 1.2s;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8) rotate(25deg);
+  }
+}
+
+.st-cta {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 6px;
+  background: rgba(251, 250, 246, 0.95);
+  color: var(--pine);
+  font:
+    600 12px "DM Sans",
+    sans-serif;
+  letter-spacing: 0.14em;
+  transition: all 0.2s;
+}
+
+.st-cta:hover {
+  background: var(--gold);
+  color: #fff;
+}
+
+/* 슬라이드 좌우 화살표 & 하단 닷 */
+.hero-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 16, 13, 0.42);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(251, 249, 245, 0.28);
+  color: #fbf9f5;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+.hero-nav-arrow:hover {
+  background: var(--pine);
+  border-color: var(--gold);
+}
+
+.hero-nav-arrow.left {
+  left: 16px;
+}
+
+.hero-nav-arrow.right {
+  right: 16px;
+}
+
+.hero-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(20, 16, 13, 0.38);
+  backdrop-filter: blur(8px);
+}
+
+.hero-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba(251, 249, 245, 0.45);
+  transition:
+    width 0.25s,
+    background 0.25s;
+}
+
+.hero-dot.is-active {
+  width: 24px;
+  background: var(--gold);
+}
+
+/* ============================================================
+   하단 바로가기 띠 (Sub-bar)
+   ============================================================ */
+.hero-subbar {
+  width: min(1349px, 92%);
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #f4f0e6;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+}
+
+.subbar-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.subbar-crumb strong {
+  color: var(--pine);
+  font-weight: 600;
+}
+
+.subbar-crumb:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.subbar-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.subbar-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #dfd8ca;
+  color: #464b44;
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.subbar-chip:hover {
+  border-color: var(--pine);
+  color: var(--pine);
+}
+
+.subbar-chip.is-active {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: #fbf9f5;
+  font-weight: 600;
+}
+
+/* ============================================================
+   공통 버튼
+   ============================================================ */
 .btn {
   padding: 11px 18px;
   border-radius: 4px;
@@ -132,102 +856,13 @@ button {
   color: #fff;
 }
 
-/* ---------- 히어로 (눈 내리는 거실 이미지) ---------- */
-.hero {
-  padding-top: 88px;
-}
-.scene {
-  position: relative;
-  width: min(1349px, 90%);
-  margin: 0 auto;
-  border-radius: 6px;
-  overflow: hidden;
-  background: #293d30;
-  container-type: inline-size;
-}
-.scene img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 700px;
-  object-fit: cover;
-  object-position: top;
-}
-.window-snow {
-  position: absolute;
-  left: 36.4%;
-  top: 5.77cqw;
-  width: 31.1%;
-  height: 27.86cqw;
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
-.scene-title {
-  position: absolute;
-  left: 5%;
-  top: 6%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2cqw;
-  pointer-events: none;
-}
-.st-main {
-  margin-top: 13%;
-  font-family: "Mountains of Christmas", cursive;
-  font-weight: 700;
-  font-size: 10cqw;
-  line-height: 1;
-  background: linear-gradient(to bottom, #fff3c4 0%, #f0c96a 45%, #b8862b 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(90, 23, 16, 0.85))
-    drop-shadow(0 3px 14px rgba(0, 0, 0, 0.45));
-}
-.st-main i {
-  font-style: normal;
-  font-size: 0.45em;
-  margin: 0 0.3em;
-  vertical-align: middle;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
-  animation: twinkle 2.4s infinite;
-}
-.st-main i:last-child {
-  animation-delay: 1.2s;
-}
-@keyframes twinkle {
-  50% {
-    opacity: 0.35;
-    transform: scale(0.8) rotate(25deg);
-  }
-}
-.st-cta {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 13px 22px;
-  border-radius: 4px;
-  background: rgba(251, 250, 246, 0.95);
-  color: var(--pine);
-  font:
-    600 12px "DM Sans",
-    sans-serif;
-  letter-spacing: 0.14em;
-  transition: all 0.2s;
-}
-.st-cta:hover {
-  background: var(--gold);
-  color: #fff;
-}
-
-/* ---------- 본문 / 섹션 제목 ---------- */
+/* ============================================================
+   본문 / 섹션 제목 / 상품 그리드
+   ============================================================ */
 .wrap {
-  width: min(1349px, 90%);
+  width: min(1349px, 92%);
   margin: 0 auto;
-  padding: 80px 0;
+  padding: 76px 0;
 }
 .section-title {
   margin-bottom: 40px;
@@ -247,7 +882,6 @@ button {
   background: var(--gold);
 }
 
-/* ---------- 상품 (BEST PRESENT / 트리 공통) ---------- */
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -275,7 +909,6 @@ button {
 .product:hover .pick img {
   transform: scale(1.045);
 }
-/* 찜하기 하트 버튼 (상품 이미지 오른쪽 위) */
 .wish-btn {
   position: absolute;
   top: 10px;
@@ -325,7 +958,9 @@ button {
   color: var(--pine);
 }
 
-/* ---------- 트리 섹션 ---------- */
+/* ============================================================
+   트리 섹션
+   ============================================================ */
 .tree-section {
   margin-top: 96px;
 }
@@ -347,8 +982,6 @@ button {
   grid-template-columns: 1.15fr 1fr;
   gap: 20px;
 }
-
-/* 왼쪽: 트리 상품 패널 (옆으로 스크롤) */
 .tree-panel {
   min-width: 0;
   padding: 28px 28px 14px;
@@ -383,7 +1016,6 @@ button {
 .tree-track::-webkit-scrollbar {
   display: none;
 }
-/* 트리 카드 크기: 이 숫자(170px)만 바꾸면 돼요 */
 .tree-item {
   flex: 0 0 170px;
   width: 170px;
@@ -393,7 +1025,7 @@ button {
   font-size: 13px;
 }
 .tree-panel .p-desc {
-  display: none; /* 설명을 보이게 하려면 이 줄 삭제 */
+  display: none;
 }
 .tree-panel .p-price {
   font-size: 13px;
@@ -426,7 +1058,6 @@ button {
   right: -16px;
 }
 
-/* 오른쪽: 프로모 배너 */
 .tree-promo {
   position: relative;
   display: flex;
@@ -452,8 +1083,8 @@ button {
   background: linear-gradient(
     90deg,
     var(--pine) 38%,
-    rgba(23, 61, 50, 0.65) 55%,
-    rgba(23, 61, 50, 0) 80%
+    rgba(27, 59, 43, 0.65) 55%,
+    rgba(27, 59, 43, 0) 80%
   );
 }
 .promo-text {
@@ -490,24 +1121,404 @@ button {
   color: #fff;
 }
 
-/* ---------- 푸터 ---------- */
-.site-footer {
-  min-height: 56px;
-  padding: 0 6%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  background: var(--pine-deep);
-  color: rgba(245, 239, 226, 0.67);
+/* ============================================================
+   홀리데이 파자마 배너 섹션
+   ============================================================ */
+.hb {
+  margin: 88px 0 24px;
+  color: #292c27;
+  font-family: "Noto Sans KR", "DM Sans", sans-serif;
+}
+.hb h2,
+.hb p {
+  margin: 0;
+}
+.hb-head {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.hb-eyebrow {
+  color: #a08b60;
   font:
-    500 10px "DM Sans",
+    700 11px "DM Sans",
     sans-serif;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+.hb-head h2 {
+  margin: 8px 0 10px;
+  color: var(--pine);
+  font:
+    800 clamp(26px, 4.2vw, 44px) / 1.15 "DM Sans",
+    "Noto Sans KR",
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.hb-sub {
+  max-width: 640px;
+  margin: 0 auto !important;
+  color: #5b5e55;
+  font-size: 13px;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+.hb-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+.hb-filters button {
+  min-height: 36px;
+  padding: 0 18px;
+  border: 1px solid #e3ded2;
+  border-radius: 999px;
+  background: #fff;
+  color: #3b3f37;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.18s;
+}
+.hb-filters button:hover {
+  border-color: var(--pine);
+}
+.hb-filters button.is-on {
+  border-color: var(--pine);
+  background: var(--pine);
+  color: #fff;
+}
+.hb-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: #2b3a32;
+  color: #fff;
+  text-align: left;
+  transition:
+    opacity 0.3s,
+    box-shadow 0.3s,
+    transform 0.3s;
+}
+.hb-card:hover {
+  box-shadow: 0 14px 30px rgba(20, 30, 24, 0.22);
+}
+.hb-card > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+.hb-card:hover > img {
+  transform: scale(1.04);
+}
+.hb-card.is-dim {
+  opacity: 0.3;
+}
+.hb-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 45%,
+    rgba(0, 0, 0, 0.72) 100%
+  );
+  pointer-events: none;
+}
+.hb-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 24px;
+}
+.hb-text strong {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  word-break: keep-all;
+}
+.hb-text small {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+  word-break: keep-all;
+}
+.hb-text small.is-hl {
+  color: #ffd86b;
+  font-weight: 600;
+}
+.hb-ph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.04) 0 12px,
+      transparent 12px 24px
+    ),
+    linear-gradient(135deg, #2f4a3c, #1c2e25);
+  color: rgba(255, 255, 255, 0.75);
+  text-align: center;
+  font-size: 12px;
+}
+.hb-ph code {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.3);
+  color: #f0dfba;
+  font-size: 11px;
+}
+.hb-wide {
+  height: 240px;
+  margin-bottom: 14px;
+}
+.hb-wide .hb-text {
+  padding: 34px;
+}
+.hb-wide .hb-text strong {
+  font-size: 24px;
+}
+.hb-wide .hb-text small {
+  font-size: 13px;
+}
+.hb-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1.7fr 1fr;
+  gap: 14px;
+  height: 452px;
+}
+.hb-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+.hb-col .hb-card {
+  flex: 1 1 0;
+}
+.hb-col-right .hb-r1 {
+  flex: 1.65 1 0;
+}
+.hb-col-right .hb-r2 {
+  flex: 1 1 0;
+}
+.hb-tall .hb-text strong {
+  font-size: 19px;
+}
+.hb-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 36px;
+  padding: 18px 24px;
+  border: 1px solid #e8e3d8;
+  border-radius: 16px;
+  background: #fff;
+}
+.hb-badge {
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: #b3333c;
+  color: #fff;
+  font:
+    700 10px "DM Sans",
+    sans-serif;
+  letter-spacing: 0.04em;
+}
+.hb-notice p {
+  color: #3b3f37;
+  font-size: 12px;
+  word-break: keep-all;
 }
 
-/* ---------- 모달 (로그인 / 결제) ---------- */
+/* ============================================================
+   공통 푸터
+   ============================================================ */
+.site-footer {
+  display: block;
+  border-top: 1px solid var(--line);
+  background: #f4f0e6;
+  color: var(--ink);
+  font-family: "Noto Sans KR", "DM Sans", sans-serif;
+}
+.sf-inner {
+  width: min(1349px, 92%);
+  margin: 0 auto;
+  padding: 56px 0 42px;
+}
+.sf-top {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+  gap: 36px 28px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--line);
+}
+.sf-eyebrow {
+  margin: 0 0 8px;
+  font:
+    600 10px "DM Sans",
+    sans-serif;
+  letter-spacing: 0.19em;
+  color: var(--gold-deep);
+}
+.sf-logo {
+  margin: 0 0 12px;
+  font:
+    400 22px "Gowun Batang",
+    serif;
+  color: var(--pine);
+}
+.sf-desc {
+  max-width: 340px;
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.sf-notice {
+  display: inline-block;
+  margin: 0;
+  padding: 6px 11px;
+  border-radius: 4px;
+  background: rgba(27, 59, 43, 0.06);
+  font-size: 11.5px;
+  color: var(--pine);
+  word-break: keep-all;
+}
+.sf-col h3 {
+  margin: 2px 0 15px;
+  font:
+    600 11px "DM Sans",
+    sans-serif;
+  letter-spacing: 0.16em;
+  color: var(--pine);
+}
+.sf-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sf-col li button {
+  padding: 0;
+  background: none;
+  font-size: 12.5px;
+  color: #5d5e56;
+  text-align: left;
+  transition: color 0.18s;
+}
+.sf-col li button:hover {
+  color: var(--pine);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sf-tel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font:
+    600 19px "DM Sans",
+    sans-serif;
+  color: var(--pine);
+  text-decoration: none;
+}
+.sf-meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.sf-meta svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  color: var(--gold-deep);
+}
+.sf-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding-top: 26px;
+}
+.sf-address {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.8;
+  color: #8a877c;
+  word-break: keep-all;
+}
+.sf-address span + span::before {
+  content: "|";
+  margin: 0 8px;
+  color: #d3cdc0;
+}
+.sf-address br + span::before {
+  display: none;
+}
+.sf-copy {
+  margin: 10px 0 0;
+  font:
+    400 11px "DM Sans",
+    sans-serif;
+  letter-spacing: 0.04em;
+  color: #969184;
+}
+.sf-topbtn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid #d5cebf;
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--pine);
+  font:
+    600 11px "DM Sans",
+    sans-serif;
+  letter-spacing: 0.1em;
+  transition: all 0.2s;
+}
+.sf-topbtn:hover {
+  border-color: var(--pine);
+  background: var(--pine);
+  color: #ffffff;
+}
+
+/* ============================================================
+   모달 / 장바구니·찜 드로어 / 토스트
+   ============================================================ */
 .overlay {
   position: fixed;
   inset: 0;
@@ -564,7 +1575,7 @@ button {
   font-size: 14px;
 }
 .field input:focus {
-  outline: 2px solid rgba(23, 61, 50, 0.3);
+  outline: 2px solid rgba(27, 59, 43, 0.3);
   border-color: var(--pine);
 }
 .two {
@@ -610,7 +1621,6 @@ button {
   color: var(--pine);
 }
 
-/* ---------- 장바구니 / 찜 팝업 ---------- */
 .drawer {
   position: fixed;
   top: 0;
@@ -716,7 +1726,6 @@ button {
   text-decoration: underline;
 }
 
-/* ---------- 토스트 ---------- */
 .cart-toast {
   position: fixed;
   left: 50%;
@@ -776,8 +1785,16 @@ button {
   }
 }
 
-/* ---------- 반응형 ---------- */
-@media (max-width: 900px) {
+/* ============================================================
+   반응형
+   ============================================================ */
+@media (max-width: 1120px) {
+  .gnb-tabs {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -787,33 +1804,81 @@ button {
   .tree-promo {
     min-height: 320px;
   }
+  .sf-top {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px 24px;
+  }
+  .hb-wide {
+    height: 200px;
+  }
+  .hb-grid {
+    grid-template-columns: 1fr 1fr;
+    height: auto;
+  }
+  .hb-tall {
+    grid-column: 1 / -1;
+    height: 360px;
+  }
+  .hb-col .hb-card,
+  .hb-col-right .hb-r1,
+  .hb-col-right .hb-r2 {
+    flex: none;
+    height: 220px;
+  }
 }
-@media (max-width: 600px) {
+
+@media (max-width: 680px) {
   .nav {
-    padding: 0 4vw;
+    height: 62px;
+    padding: 0 14px;
   }
-  .logo {
-    font-size: 18px;
-    white-space: nowrap;
-  }
-  .nav-user {
+  .gnb-badge {
     display: none;
+  }
+  .gnb-brand-main strong {
+    font-size: 18px;
+  }
+  .gnb-search-bar {
+    top: 62px;
   }
 
   .hero {
     padding-top: 76px;
   }
-  .scene-title {
-    top: 5%;
-    gap: 3cqw;
+  .hero-slide {
+    height: 540px;
   }
-  .st-main {
-    margin-top: 0;
-    font-size: 13cqw;
+  .yh-controls {
+    top: 14px;
+    right: 14px;
+    left: 14px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    border-radius: 14px;
   }
-  .st-cta {
-    padding: 9px 16px;
-    font-size: 10px;
+  .yh-ctrl-divider {
+    display: none;
+  }
+  .yh-content {
+    padding: 76px 24px 36px;
+  }
+  .yh-headline {
+    font-size: 26px;
+  }
+  .yh-subcopy {
+    font-size: 13px;
+  }
+  .yh-btn-primary,
+  .yh-btn-glass {
+    padding: 12px 18px;
+    font-size: 13px;
+  }
+  .hero-nav-arrow {
+    width: 34px;
+    height: 34px;
+  }
+  .hero-subbar {
+    padding: 14px 16px;
   }
 
   .wrap {
@@ -838,13 +1903,6 @@ button {
   .btn.sm {
     padding: 6px 10px;
   }
-  .wish-btn {
-    top: 8px;
-    right: 8px;
-    width: 30px;
-    height: 30px;
-  }
-
   .tree-section {
     margin-top: 72px;
   }
@@ -855,214 +1913,39 @@ button {
     flex: 0 0 150px;
     width: 150px;
   }
-  .tree-arrow {
-    top: 81px;
-  }
-  .tree-arrow.left {
-    left: -10px;
-  }
-  .tree-arrow.right {
-    right: -10px;
-  }
   .promo-img {
     width: 100%;
   }
   .tree-promo::after {
     background: linear-gradient(
       180deg,
-      rgba(23, 61, 50, 0.96) 35%,
-      rgba(23, 61, 50, 0.35) 100%
+      rgba(27, 59, 43, 0.96) 35%,
+      rgba(27, 59, 43, 0.35) 100%
     );
   }
   .promo-text {
     max-width: 100%;
     padding: 28px 22px;
   }
-  .site-footer {
-    min-height: 48px;
-    padding: 0 5%;
-    font-size: 9px;
+  .hb-wide {
+    height: 180px;
   }
-  .cart-toast {
-    bottom: 20px;
-    font-size: 12px;
+  .hb-wide .hb-text {
+    padding: 20px;
   }
-}
-/* ---------- 공통 푸터 ---------- */
-.site-footer {
-  display: block;
-  border-top: 1px solid var(--line, #e6e1d7);
-  background: #f4f0e6;
-  color: var(--ink, #292c27);
-  font-family: "Noto Sans KR", "DM Sans", sans-serif;
-}
-.site-footer * {
-  box-sizing: border-box;
-}
-.sf-inner {
-  width: min(1349px, 90%);
-  margin: 0 auto;
-  padding: 56px 0 42px;
-}
-.sf-top {
-  display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
-  gap: 36px 28px;
-  padding-bottom: 40px;
-  border-bottom: 1px solid var(--line, #e6e1d7);
-}
-.sf-eyebrow {
-  margin: 0 0 8px;
-  font:
-    600 10px "DM Sans",
-    sans-serif;
-  letter-spacing: 0.19em;
-  color: var(--gold-deep, #a08b60);
-}
-.sf-logo {
-  margin: 0 0 12px;
-  font:
-    400 22px "Gowun Batang",
-    serif;
-  color: var(--pine, #173d32);
-}
-.sf-desc {
-  max-width: 340px;
-  margin: 0 0 14px;
-  font-size: 12.5px;
-  line-height: 1.75;
-  color: var(--muted, #79786d);
-  word-break: keep-all;
-}
-.sf-notice {
-  display: inline-block;
-  margin: 0;
-  padding: 6px 11px;
-  border-radius: 4px;
-  background: rgba(23, 61, 50, 0.06);
-  font-size: 11.5px;
-  color: var(--pine, #173d32);
-  word-break: keep-all;
-}
-.sf-col h3 {
-  margin: 2px 0 15px;
-  font:
-    600 11px "DM Sans",
-    sans-serif;
-  letter-spacing: 0.16em;
-  color: var(--pine, #173d32);
-}
-.sf-col ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.sf-col li button {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 12.5px;
-  color: #5d5e56;
-  cursor: pointer;
-  text-align: left;
-  transition: color 0.18s;
-}
-.sf-col li button:hover {
-  color: var(--pine, #173d32);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.sf-tel {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  font:
-    600 19px "DM Sans",
-    sans-serif;
-  color: var(--pine, #173d32);
-  text-decoration: none;
-}
-.sf-meta {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  margin: 0 0 8px;
-  font-size: 12px;
-  line-height: 1.55;
-  color: var(--muted, #79786d);
-  word-break: keep-all;
-}
-.sf-meta svg {
-  flex: 0 0 auto;
-  margin-top: 3px;
-  color: var(--gold-deep, #a08b60);
-}
-.sf-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
-  padding-top: 26px;
-}
-.sf-address {
-  margin: 0;
-  font-size: 11.5px;
-  line-height: 1.8;
-  color: #8a877c;
-  word-break: keep-all;
-}
-.sf-address span + span::before {
-  content: "|";
-  margin: 0 8px;
-  color: #d3cdc0;
-}
-.sf-address br + span::before {
-  display: none;
-}
-.sf-copy {
-  margin: 10px 0 0;
-  font:
-    400 11px "DM Sans",
-    sans-serif;
-  letter-spacing: 0.04em;
-  color: #969184;
-}
-.sf-topbtn {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid #d5cebf;
-  border-radius: 4px;
-  background: var(--paper, #fbfaf6);
-  color: var(--pine, #173d32);
-  font:
-    600 11px "DM Sans",
-    sans-serif;
-  letter-spacing: 0.1em;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.sf-topbtn:hover {
-  border-color: var(--pine, #173d32);
-  background: var(--pine, #173d32);
-  color: #ffffff;
-}
-
-@media (max-width: 960px) {
-  .sf-top {
-    grid-template-columns: 1fr 1fr;
-    gap: 30px 24px;
+  .hb-wide .hb-text strong {
+    font-size: 18px;
   }
-}
-@media (max-width: 600px) {
+  .hb-grid {
+    grid-template-columns: 1fr;
+  }
+  .hb-tall {
+    height: 340px;
+  }
+  .hb-notice {
+    flex-direction: column;
+    text-align: center;
+  }
   .sf-inner {
     padding: 42px 0 34px;
   }

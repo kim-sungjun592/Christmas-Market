@@ -95,7 +95,7 @@ const SHOP_PRODUCTS = {
   },
 };
 
-// ✏️ 하단 카테고리 배너 목록 (여기에 객체를 복사해 추가하면 배너가 계속 늘어납니다)
+// 키즈 배너/상품
 const CATEGORY_BANNERS = [
   {
     id: "kids",
@@ -109,7 +109,7 @@ const CATEGORY_BANNERS = [
         name: "산타 아기 니트 모자",
         cat: "유아용",
         price: 18000,
-        img: "/img/shop/kids1.jpg",
+        img: "/img/shop/kids1.png",
         desc: "부드러운 순면으로 만든 포근한 유아용 산타 모자",
       },
       {
@@ -117,7 +117,7 @@ const CATEGORY_BANNERS = [
         name: "루돌프 애착 인형",
         cat: "유아용",
         price: 26000,
-        img: "/img/shop/kids2.jpg",
+        img: "/img/shop/kids2.png",
         desc: "아이 품에 쏙 들어오는 말랑한 루돌프 인형",
       },
       {
@@ -125,7 +125,7 @@ const CATEGORY_BANNERS = [
         name: "크리스마스 유아 내복 세트",
         cat: "유아용",
         price: 32000,
-        img: "/img/shop/kids3.jpg",
+        img: "/img/shop/kids3.png",
         desc: "피부에 자극 없는 겨울 감성 실내복 세트",
       },
       {
@@ -133,7 +133,7 @@ const CATEGORY_BANNERS = [
         name: "눈사람 원목 딸랑이",
         cat: "유아용",
         price: 15000,
-        img: "/img/shop/kids4.jpg",
+        img: "/img/shop/kids4.png",
         desc: "안전한 무독성 마감의 크리스마스 원목 장난감",
       },
       {
@@ -141,12 +141,44 @@ const CATEGORY_BANNERS = [
         name: "키즈 포근 털 부츠",
         cat: "유아용",
         price: 38000,
-        img: "/img/shop/kids5.jpg",
+        img: "/img/shop/kids5.png",
         desc: "미끄럼 방지 바닥이 적용된 따뜻한 겨울 부츠",
+      },
+      {
+        id: 206,
+        name: "키즈 캐리턱 털 가방",
+        cat: "유아용",
+        price: 28000,
+        img: "/img/shop/kids6.png",
+        desc: "아이의 겨울 외출을 위한 귀여운 털 가방",
+      },
+      {
+        id: 207,
+        name: "72색 색칠공부 세트 ",
+        cat: "유아용",
+        price: 28000,
+        img: "/img/shop/kids7.png",
+        desc: "아이의 창의력을 키워주는 색칠공부 세트",
+      },
+      {
+        id: 208,
+        name: "은은한 LED 조명과 오르골 ",
+        cat: "유아용",
+        price: 28000,
+        img: "/img/shop/kids8.png",
+        desc: "멜로디에 맞춰 춤추는 발레리나 비밀 보석함",
+      },
+      {
+        id: 209,
+        name: "키즈 카메라 ",
+        cat: "유아용",
+        price: 28000,
+        img: "/img/shop/kids9.png",
+        desc: "아이의 첫 사진을 담아주는 귀여운 키즈 카메라",
       },
     ],
   },
-  // 👇 새 배너 예시 (필요 없으면 이 블록을 지우고, 더 필요하면 복사해서 추가하세요)
+  // 홈파티 배너/상품
   {
     id: "home-party",
     title: "홈파티 에디션",
@@ -159,28 +191,49 @@ const CATEGORY_BANNERS = [
         name: "크리스마스 와인잔 세트",
         cat: "리빙",
         price: 29000,
-        img: "/img/shop/party1.jpg",
+        img: "/img/shop/party.png",
       },
       {
         id: 302,
         name: "홀리데이 테이블 러너",
         cat: "리빙",
         price: 22000,
-        img: "/img/shop/party2.jpg",
+        img: "/img/shop/party1.png",
       },
       {
         id: 303,
         name: "골드 림 디너 플레이트",
         cat: "리빙",
         price: 34000,
-        img: "/img/shop/party3.jpg",
+        img: "/img/shop/party2.png",
       },
       {
         id: 304,
         name: "트리 캔들 홀더",
         cat: "리빙",
         price: 19000,
-        img: "/img/shop/party4.jpg",
+        img: "/img/shop/party3.png",
+      },
+      {
+        id: 305,
+        name: "빈티지 골드 커트러리 & 냅킨 링 세트",
+        cat: "리빙",
+        price: 38000,
+        img: "/img/shop/party4.png",
+      },
+      {
+        id: 306,
+        name: "에버그린 베리 테이블 센터피스",
+        cat: "리빙",
+        price: 29000,
+        img: "/img/shop/party5.png",
+      },
+      {
+        id: 307,
+        name: "홀리데이 2단 디저트 스탠드",
+        cat: "리빙",
+        price: 39000,
+        img: "/img/shop/party6.png",
       },
     ],
   },
@@ -210,7 +263,7 @@ const fallbackToMainImage = (e, product) => {
 };
 
 // 재사용 가능한 하단 배너 컴포넌트 (각 배너가 독립적으로 스크롤됨)
-function CategoryBanner({ banner, onSelectCategory, onAddToCart }) {
+function CategoryBanner({ banner, onSelectCategory, onAddToCart, onBuy }) {
   const carouselRef = useRef(null);
 
   const scrollCarousel = (direction) => {
@@ -262,7 +315,15 @@ function CategoryBanner({ banner, onSelectCategory, onAddToCart }) {
           {banner.products.map((item) => (
             <article className="banner-carousel-item" key={item.id}>
               <div className="banner-item-thumb">
-                <img src={item.img} alt={item.name} loading="lazy" />
+                <img
+                  src={item.img}
+                  alt={item.name}
+                  loading="lazy"
+                  className="co-clickable"
+                  tabIndex={0}
+                  onClick={(e) => onBuy?.(e, item)}
+                  onKeyDown={(e) => onBuy?.(e, item)}
+                />
                 <button
                   type="button"
                   className="banner-item-add"
@@ -301,6 +362,7 @@ export default function Shop({
   onClose,
   wishIds = [],
   onToggleWish,
+  onBuy,
 }) {
   const [selectedCategory, setSelectedCategory] = useState("전체 상품");
   const [search, setSearch] = useState("");
@@ -352,6 +414,20 @@ export default function Shop({
       name: product.name,
       price: product.price,
       img: product.img,
+    });
+  };
+
+  // ✏️ 상품 이미지 클릭 → 결제 페이지 (Shop에 보이는 이름/가격/이미지 그대로 전달)
+  const buyFromImage = (e, product) => {
+    if (e.type === "keydown" && e.key !== "Enter") return;
+    e.preventDefault();
+    e.stopPropagation();
+    onBuy?.(product.id, {
+      name: product.name,
+      price: product.price,
+      img: e.currentTarget.getAttribute("src") || product.img,
+      cat: product.cat,
+      desc: product.desc,
     });
   };
 
@@ -463,6 +539,10 @@ export default function Shop({
                       src={product.img}
                       alt={product.name}
                       loading="lazy"
+                      className="co-clickable"
+                      tabIndex={0}
+                      onClick={(e) => buyFromImage(e, product)}
+                      onKeyDown={(e) => buyFromImage(e, product)}
                       onError={(e) => fallbackToMainImage(e, product)}
                     />
 
@@ -532,6 +612,7 @@ export default function Shop({
             key={banner.id}
             banner={banner}
             onAddToCart={handleAddToCart}
+            onBuy={buyFromImage}
             onSelectCategory={(category) => {
               setSelectedCategory(category);
               document
