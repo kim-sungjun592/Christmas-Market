@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import Shop from "./shop";
 import Tree from "./Tree";
+import Pajama from "./Pajama";
 import ProductCheckout from "./ProductCheckout";
 import MyPage from "./MyPage";
 
@@ -324,67 +325,54 @@ function useFireplaceAsmr() {
 }
 
 /* ============================================================
-   3. 기존 창문 눈 내림 Canvas (슬라이드 2용)
+   3. 눈 내림 · 사운드 제어 바 (두 슬라이드 공통)
    ============================================================ */
-function WindowSnow() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const c = ref.current,
-      x = c.getContext("2d");
-    let w, h, raf;
-    const resize = () => {
-      w = c.width = c.clientWidth;
-      h = c.height = c.clientHeight;
-    };
-    resize();
-    window.addEventListener("resize", resize);
-    const flakes = Array.from({ length: 70 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: Math.random() * 1.6 + 0.6,
-      s: Math.random() * 0.0016 + 0.0008,
-      d: Math.random() * 6.28,
-    }));
-    const tick = () => {
-      x.clearRect(0, 0, w, h);
-      x.fillStyle = "rgba(255,255,255,.9)";
-      flakes.forEach((f) => {
-        f.d += 0.012;
-        f.y += f.s;
-        f.x += Math.sin(f.d) * 0.0006;
-        if (f.y > 1) {
-          f.y = -0.02;
-          f.x = Math.random();
-        }
-        x.beginPath();
-        x.arc(f.x * w, f.y * h, f.r * (w / 240), 0, 7);
-        x.fill();
-      });
-      raf = requestAnimationFrame(tick);
-    };
-    tick();
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
-    };
-  }, []);
-  return <canvas ref={ref} className="window-snow" />;
+function SnowControls({ snowPreset, onChangePreset, asmrOn, onToggleAsmr }) {
+  return (
+    <div
+      className="yh-controls"
+      role="group"
+      aria-label="눈 내림 및 사운드 제어"
+    >
+      <div className="yh-preset-group">
+        {Object.entries(SNOW_PRESETS).map(([key, item]) => (
+          <button
+            key={key}
+            type="button"
+            className={`yh-ctrl-btn${snowPreset === key ? " is-active" : ""}`}
+            onClick={() => onChangePreset(key)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <span className="yh-ctrl-divider" aria-hidden="true" />
+      <button
+        type="button"
+        className={`yh-asmr-btn${asmrOn ? " is-playing" : ""}`}
+        onClick={onToggleAsmr}
+        aria-pressed={asmrOn}
+      >
+        <Flame size={14} className="yh-flame-icon" />
+        <span>장작불 ASMR</span>
+        {asmrOn && (
+          <span className="yh-eq" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
+      </button>
+    </div>
+  );
 }
 
 /* ============================================================
-   4. 2-슬라이드 인터랙티브 히어로 헤더 + 하단 바로가기 띠
+   4. 2-슬라이드 인터랙티브 히어로 헤더
    ============================================================ */
-const SUB_CHIPS = [
-  "클래식 노르딕 전나무",
-  "프리미엄 풀세트",
-  "핸드메이드 오너먼트",
-  "웜골드 전구",
-];
-
 function HeroSlider({ onGoTree, onGoShop }) {
   const [slide, setSlide] = useState(0);
   const [snowPreset, setSnowPreset] = useState("gentle");
-  const [activeChip, setActiveChip] = useState(SUB_CHIPS[0]);
   const { playing: asmrOn, toggle: toggleAsmr } = useFireplaceAsmr();
   const touchStartX = useRef(null);
 
@@ -414,7 +402,34 @@ function HeroSlider({ onGoTree, onGoShop }) {
           className="hero-track"
           style={{ transform: `translateX(-${slide * 100}%)` }}
         >
-          {/* ===== SLIDE 1: Yuletide Hearth 인터랙티브 샬레 히어로 ===== */}
+          {/* ===== SLIDE 1: hero1.png 크리스마스 거실 배너 (첫 화면) ===== */}
+          <div className="hero-slide legacy-slide">
+            <div className="scene">
+              <img src="/hero1.png" alt="크리스마스 거실" />
+              <HeroSnowfall preset={snowPreset} />
+
+              {/* 우측 상단 글래스모피즘 컨트롤 바 */}
+              <SnowControls
+                snowPreset={snowPreset}
+                onChangePreset={setSnowPreset}
+                asmrOn={asmrOn}
+                onToggleAsmr={toggleAsmr}
+              />
+
+              <div className="scene-title">
+                <h2 className="st-main">
+                  <i>❄</i>Christmas
+                  <br />
+                  Market<i>❄</i>
+                </h2>
+                <button type="button" className="st-cta" onClick={onGoShop}>
+                  SHOP THE MARKET <ArrowRight size={14} />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* ===== SLIDE 2: Yuletide Hearth 인터랙티브 샬레 히어로 ===== */}
           <div className="hero-slide yh-slide">
             <img
               className="yh-bg"
@@ -425,41 +440,12 @@ function HeroSlider({ onGoTree, onGoShop }) {
             <HeroSnowfall preset={snowPreset} />
 
             {/* 우측 상단 글래스모피즘 컨트롤 바 */}
-            <div
-              className="yh-controls"
-              role="group"
-              aria-label="눈 내림 및 사운드 제어"
-            >
-              <div className="yh-preset-group">
-                {Object.entries(SNOW_PRESETS).map(([key, item]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className={`yh-ctrl-btn${snowPreset === key ? " is-active" : ""}`}
-                    onClick={() => setSnowPreset(key)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-              <span className="yh-ctrl-divider" aria-hidden="true" />
-              <button
-                type="button"
-                className={`yh-asmr-btn${asmrOn ? " is-playing" : ""}`}
-                onClick={toggleAsmr}
-                aria-pressed={asmrOn}
-              >
-                <Flame size={14} className="yh-flame-icon" />
-                <span>장작불 ASMR</span>
-                {asmrOn && (
-                  <span className="yh-eq" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                )}
-              </button>
-            </div>
+            <SnowControls
+              snowPreset={snowPreset}
+              onChangePreset={setSnowPreset}
+              asmrOn={asmrOn}
+              onToggleAsmr={toggleAsmr}
+            />
 
             {/* 좌측 텍스트 & CTA */}
             <div className="yh-content">
@@ -487,24 +473,6 @@ function HeroSlider({ onGoTree, onGoShop }) {
                 >
                   <span>트리 상품 보러가기</span>
                   <ArrowRight size={16} />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* ===== SLIDE 2: 기존 크리스마스 거실 배너 ===== */}
-          <div className="hero-slide legacy-slide">
-            <div className="scene">
-              <img src="/hero.png" alt="크리스마스 거실" />
-              <WindowSnow />
-              <div className="scene-title">
-                <h2 className="st-main">
-                  <i>❄</i>Christmas
-                  <br />
-                  Market<i>❄</i>
-                </h2>
-                <button type="button" className="st-cta" onClick={onGoShop}>
-                  SHOP THE MARKET <ArrowRight size={14} />
                 </button>
               </div>
             </div>
@@ -545,37 +513,6 @@ function HeroSlider({ onGoTree, onGoShop }) {
               onClick={() => setSlide(idx)}
               aria-label={`${idx + 1}번 배너 보기`}
             />
-          ))}
-        </div>
-      </div>
-
-      {/* 하단 바로가기 띠 (Sub-bar) */}
-      <div className="hero-subbar">
-        <button
-          type="button"
-          className="subbar-crumb"
-          onClick={onGoTree}
-        ></button>
-
-        <div
-          className="subbar-chips"
-          role="tablist"
-          aria-label="트리 카테고리 바로가기"
-        >
-          {SUB_CHIPS.map((chip) => (
-            <button
-              key={chip}
-              type="button"
-              role="tab"
-              aria-selected={activeChip === chip}
-              className={`subbar-chip${activeChip === chip ? " is-active" : ""}`}
-              onClick={() => {
-                setActiveChip(chip);
-                onGoTree();
-              }}
-            >
-              {chip}
-            </button>
           ))}
         </div>
       </div>
@@ -976,13 +913,26 @@ function BannerImg({ src, alt }) {
   );
 }
 
-function HolidayBanner() {
+function HolidayBanner({ onSelect }) {
   const [filter, setFilter] = useState("전체보기");
 
   const card = (b, cls) => {
     const dim = filter !== "전체보기" && !b.tags.includes(filter);
     return (
-      <div key={b.no} className={`hb-card ${cls}${dim ? " is-dim" : ""}`}>
+      <div
+        key={b.no}
+        className={`hb-card ${cls}${dim ? " is-dim" : ""}`}
+        role="button"
+        tabIndex={0}
+        aria-label={`${b.title} 판매 페이지로 이동`}
+        onClick={() => onSelect?.(b.no)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSelect?.(b.no);
+          }
+        }}
+      >
         <BannerImg src={b.img} alt={b.title} />
         <span className="hb-shade" aria-hidden="true" />
         <span className="hb-text">
@@ -1049,6 +999,7 @@ export default function App() {
   const [cart, setCart] = useState(() => load("cm_cart", []));
   const [user, setUser] = useState(() => load("cm_user", null));
   const [page, setPage] = useState("main");
+  const [pajamaTheme, setPajamaTheme] = useState(null); // 배너에서 누른 테마 번호(1~6)
   const [view, setView] = useState(null);
   const [order, setOrder] = useState(null);
   const [buyItem, setBuyItem] = useState(null);
@@ -1072,6 +1023,11 @@ export default function App() {
 
   const closeShop = useCallback(() => setPage("main"), []);
   const closeTree = useCallback(() => setPage("main"), []);
+  // 2026 HOLIDAY PAJAMA 배너(6개 중 아무거나) 클릭 → 파자마 판매 페이지로 이동
+  const goPajama = useCallback((themeNo) => {
+    setPajamaTheme(themeNo ?? null);
+    setPage("pajama");
+  }, []);
   const closeCheckout = useCallback(
     () => setPage(returnPageRef.current || "main"),
     [],
@@ -1079,6 +1035,7 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (page !== "pajama") setPajamaTheme(null);
   }, [page]);
 
   useEffect(
@@ -1199,10 +1156,9 @@ export default function App() {
       <nav className="nav">
         <button type="button" className="gnb-brand" onClick={goHome}>
           <span className="gnb-brand-main">
-            <strong>St. Nicholas</strong>
+            <strong>CHRISTMAS MARKET</strong>
             <small>CHRISTMAS MARKET</small>
           </span>
-          <span className="gnb-badge">NOËL 2024</span>
         </button>
 
         <div className="gnb-tabs" role="navigation" aria-label="메인 메뉴">
@@ -1222,7 +1178,7 @@ export default function App() {
           </button>
           <button
             type="button"
-            className="gnb-tab"
+            className={`gnb-tab${page === "pajama" ? " is-active" : ""}`}
             onClick={() => scrollToSection("pajama")}
           >
             홀리데이 홈파티
@@ -1367,6 +1323,15 @@ export default function App() {
           wishIds={wishIds}
           onToggleWish={toggleWish}
         />
+      ) : page === "pajama" ? (
+        <Pajama
+          initialTheme={pajamaTheme}
+          onAdd={add}
+          onClose={() => scrollToSection("pajama")}
+          onBuy={buyNow}
+          wishIds={wishIds}
+          onToggleWish={toggleWish}
+        />
       ) : page === "checkout" && buyItem ? (
         <ProductCheckout
           item={buyItem}
@@ -1464,7 +1429,7 @@ export default function App() {
 
               <div className="tree-hero">
                 <img
-                  src="/figma.png"
+                  src="/apptree.png"
                   alt="크리스마스 트리 사이즈 가이드"
                   loading="lazy"
                 />
@@ -1543,7 +1508,7 @@ export default function App() {
               </div>
             </section>
 
-            <HolidayBanner />
+            <HolidayBanner onSelect={goPajama} />
           </main>
         </>
       )}

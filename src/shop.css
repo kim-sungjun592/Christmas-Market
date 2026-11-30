@@ -277,16 +277,6 @@
 .shop-product-card:hover .shop-product-image > img {
   transform: scale(1.045);
 }
-.shop-product-badge {
-  position: absolute;
-  left: 11px;
-  top: 11px;
-  padding: 6px 8px;
-  background: rgba(251, 249, 241, 0.95);
-  color: var(--shop-pine);
-  font-size: 8px;
-  border-radius: 2px;
-}
 .shop-favorite {
   position: absolute;
   top: 10px;
@@ -719,12 +709,6 @@
   }
   .shop-product-grid {
     gap: 23px 10px;
-  }
-  .shop-product-badge {
-    top: 7px;
-    left: 7px;
-    padding: 5px 6px;
-    font-size: 7px;
   }
   .shop-favorite {
     top: 6px;

@@ -290,7 +290,7 @@ button {
   position: relative;
   width: min(1349px, 92%);
   margin: 0 auto;
-  border-radius: 14px 14px 0 0;
+  border-radius: 14px;
   overflow: hidden;
   background: #1c140e;
   box-shadow: 0 22px 54px rgba(17, 40, 29, 0.16);
@@ -306,7 +306,7 @@ button {
   position: relative;
   flex: 0 0 100%;
   width: 100%;
-  height: clamp(490px, 64vh, 660px);
+  height: clamp(560px, 74vh, 760px);
   overflow: hidden;
 }
 
@@ -608,20 +608,23 @@ button {
   object-position: top;
 }
 
-.window-snow {
-  position: absolute;
-  left: 36.4%;
-  top: 5.77cqw;
-  width: 31.1%;
-  height: 27.86cqw;
-  mix-blend-mode: screen;
-  pointer-events: none;
+/* hero1 슬라이드 위 컨트롤 바가 이미지 위에서 잘 보이도록 */
+.legacy-slide .yh-snow-canvas {
+  z-index: 2;
+}
+
+.legacy-slide .scene-title {
+  z-index: 3;
+}
+
+.legacy-slide .yh-controls {
+  z-index: 4;
 }
 
 .scene-title {
   position: absolute;
   left: 6%;
-  top: 8%;
+  top: 3.9cqw;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -747,73 +750,6 @@ button {
 .hero-dot.is-active {
   width: 24px;
   background: var(--gold);
-}
-
-/* ============================================================
-   하단 바로가기 띠 (Sub-bar)
-   ============================================================ */
-.hero-subbar {
-  width: min(1349px, 92%);
-  margin: 0 auto;
-  padding: 14px 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  background: #f4f0e6;
-  border: 1px solid var(--line);
-  border-top: 0;
-  border-radius: 0 0 14px 14px;
-}
-
-.subbar-crumb {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  background: none;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.subbar-crumb strong {
-  color: var(--pine);
-  font-weight: 600;
-}
-
-.subbar-crumb:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.subbar-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.subbar-chip {
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 1px solid #dfd8ca;
-  color: #464b44;
-  font-size: 12px;
-  font-weight: 500;
-  transition: all 0.2s;
-}
-
-.subbar-chip:hover {
-  border-color: var(--pine);
-  color: var(--pine);
-}
-
-.subbar-chip.is-active {
-  background: var(--pine);
-  border-color: var(--pine);
-  color: #fbf9f5;
-  font-weight: 600;
 }
 
 /* ============================================================
@@ -1206,6 +1142,13 @@ button {
 }
 .hb-card:hover {
   box-shadow: 0 14px 30px rgba(20, 30, 24, 0.22);
+}
+.hb-card {
+  cursor: pointer;
+}
+.hb-card:focus-visible {
+  outline: 3px solid #c9a767;
+  outline-offset: 3px;
 }
 .hb-card > img {
   position: absolute;
@@ -1846,7 +1789,26 @@ button {
     padding-top: 76px;
   }
   .hero-slide {
-    height: 540px;
+    height: 640px;
+  }
+  /* hero1: 제목 + 버튼을 중앙 하단에 크게 배치 (하단 점 인디케이터 위) */
+  .legacy-slide .scene-title {
+    left: -30%;
+    right: 0;
+    top: 20%;
+    bottom: 60px;
+    align-items: center;
+    text-align: center;
+    gap: 5cqw;
+  }
+  .legacy-slide .st-main {
+    margin-top: 0;
+    font-size: 18cqw;
+  }
+  .legacy-slide .st-cta {
+    padding: 16px 30px;
+    font-size: 14px;
+    margin-right: 100px;
   }
   .yh-controls {
     top: 14px;
@@ -1877,10 +1839,6 @@ button {
     width: 34px;
     height: 34px;
   }
-  .hero-subbar {
-    padding: 14px 16px;
-  }
-
   .wrap {
     padding: 56px 0;
   }

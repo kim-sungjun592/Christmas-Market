@@ -65,7 +65,7 @@ const TREE_PARTS = [
     category: "오너먼트",
     name: "클래식 골드 & 레드 볼 오너먼트 (24P)",
     desc: "유광·무광·글리터 3가지 질감으로 풍성한 볼륨 연출",
-    price: 22000,
+    price: 42000,
     img: "/img/tree/part1.png",
   },
   {
@@ -73,7 +73,7 @@ const TREE_PARTS = [
     category: "오너먼트",
     name: "빈티지 벨벳 리본 오너먼트 세트 (12P)",
     desc: "트리에 우아한 포인트를 더하는 버건디·그린 벨벳 리본",
-    price: 16500,
+    price: 26500,
     img: "/img/tree/part2.png",
   },
   {
@@ -81,7 +81,7 @@ const TREE_PARTS = [
     category: "LED 조명",
     name: "웜화이트 지네전구 200구 (리모컨 포함)",
     desc: "은은한 전구색 빛과 8가지 점멸 모드 지원",
-    price: 18500,
+    price: 48500,
     img: "/img/tree/part3.png",
   },
   {
@@ -89,7 +89,7 @@ const TREE_PARTS = [
     category: "LED 조명",
     name: "코퍼 와이어 페어리 라이트 10M",
     desc: "가지 사이사이에 자연스럽게 감기는 얇은 와이어 조명",
-    price: 12900,
+    price: 22900,
     img: "/img/tree/part4.png",
   },
   {

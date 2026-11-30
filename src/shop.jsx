@@ -14,84 +14,108 @@ import "./shop.css";
 
 const priceLabel = (price) => `₩${price.toLocaleString("ko-KR")}`;
 
-// ✏️ Shop 페이지 전용 상품 정보
+// ============================================================
+// ✏️ 시즌 셀렉션 상품 이미지 — 이미지를 바꾸고 싶으면 여기만 수정하세요!
+//   · 왼쪽 숫자 = 상품 id, 오른쪽 = 이미지 파일명 (public/img/shop/ 폴더 안)
+//   · "/로 시작하는 경로"나 "https://..." 주소를 넣으면 그대로 사용해요
+//   · "" (빈칸)으로 두면 메인 페이지의 상품 이미지를 대신 보여줘요
+// ============================================================
+const SHOP_IMG_DIR = "/img/shop/";
+const SEASON_IMAGES = {
+  1: "mug.jpg", // 크리스마스 머그컵
+  2: "socks.jpg", // 크리스마스 니트 양말 세트
+  3: "giftbox.jpg", // 크리스마스 선물 상자 세트
+  4: "candle.jpg", // 크리스마스 향초
+  101: "shopbody1.png", // 모던하우스 트윙클트리
+  102: "collection.png",
+  103: "collection1.png",
+  104: "collection2.png",
+  105: "collection3.png",
+  106: "collection4.png",
+  107: "collection5.png",
+  108: "collection6.png",
+};
+
+const resolveSeasonImg = (id) => {
+  const file = SEASON_IMAGES[id];
+  if (!file) return "";
+  return /^(\/|https?:\/\/|data:)/.test(file) ? file : SHOP_IMG_DIR + file;
+};
+
+// ✏️ Shop 페이지 전용 상품 정보 (이름 / 카테고리 / 가격 / 설명)
+// ※ 이미지는 위의 SEASON_IMAGES 에서 바꿔요
 const SHOP_PRODUCTS = {
   1: {
     name: "크리스마스 머그컵",
     cat: "리빙",
     price: 14900,
-    img: "/img/shop/mug.jpg",
     desc: "따뜻한 겨울 감성을 담은 특별한 머그컵",
   },
   2: {
     name: "크리스마스 니트 양말 세트",
     cat: "패션",
     price: 19900,
-    img: "/img/shop/socks.jpg",
     desc: "귀여운 디자인과 포근함을 담은 겨울 양말 세트",
   },
   3: {
     name: "크리스마스 선물 상자 세트",
     cat: "선물",
     price: 39900,
-    img: "/img/shop/giftbox.jpg",
     desc: "마음을 전하는 크리스마스 선물 세트",
   },
   4: {
     name: "크리스마스 향초",
     cat: "리빙",
     price: 24900,
-    img: "/img/shop/candle.jpg",
     desc: "은은한 향으로 포근한 연말 분위기를 더하는 향초",
   },
   101: {
     name: "모던하우스",
     cat: "트리",
     price: 36000,
-    img: "/img/shop/shopbody1.png",
     desc: "트윙클트리 6P 티라이트 캔들",
   },
   102: {
-    name: "레드 베리 미니 트리",
-    cat: "트리",
-    price: 42000,
-    img: "/img/shop/tree2.jpg",
-    desc: "클래식한 레드 포인트 오너먼트 트리",
+    name: "아틀리에 노엘 (Atelier Noël)",
+    cat: "패션",
+    price: 45000,
+    desc: "골드 스타 자수 버건디 벨벳 베레모 & 파우치 기프트 세트",
   },
   103: {
-    name: "블루 앤 실버 미니 트리",
-    cat: "트리",
-    price: 48000,
-    img: "/img/shop/tree3.jpg",
-    desc: "세련된 쿨톤의 블루 실버 미니 트리",
+    name: "로열 버건디 캐시미어 & 시어링 양털 슬리퍼",
+    cat: "패션",
+    price: 38000,
+    desc: "발끝을 부드럽게 감싸는 천연 양털 안감과 섬세한 골드 눈꽃 자수가 새겨진 프리미엄 룸슈즈",
   },
   104: {
-    name: "클래식 레드 빅 트리",
-    cat: "트리",
-    price: 159000,
-    img: "/img/shop/tree4.jpg",
-    desc: "풍성한 선물 상자와 화려한 대형 트리",
+    name: "퓨어 캐시미어 스노우 자수 립 니트 미튼",
+    cat: "패션",
+    price: 259000,
+    desc: "상급 스코틀랜드산 캐시미어 100% 원사와 립조직 커프스, 정교한 눈꽃 금사 자수의 벙어리장갑",
   },
   105: {
-    name: "화이트 눈꽃 블루 트리",
-    cat: "트리",
-    price: 145000,
-    img: "/img/shop/tree5.jpg",
-    desc: "눈 내린 듯한 화이트와 블루의 조화",
+    name: "수작업 에메랄드 입체 유리 볼",
+    cat: "선물",
+    price: 345000,
+    desc: "헤리티지 24k 골드 필리그리 블로운 글라스 오너먼트 4P 키프세이크 세트",
   },
   106: {
-    name: "럭셔리 골드 레드 대형 트리",
-    cat: "트리",
+    name: "회전하는 황동 눈꽃 캔들 캐러셀 & 스파이스 소이 캔들",
+    cat: "리빙",
     price: 299000,
-    img: "/img/shop/tree6.jpg",
-    desc: "웅장한 로비에 어울리는 럭셔리 트리",
+    desc: "캔들의 온기로 황동 눈꽃 팬던트가 회전하며 벽면에 춤추는 빛 그림자를 연출하는 마법 같은 캔들",
   },
   107: {
-    name: "로열 블루 실버 대형 트리",
-    cat: "트리",
+    name: "포레스트그린 너트크래커 기계식 우든 뮤직박스",
+    cat: "리빙",
     price: 310000,
-    img: "/img/shop/tree7.jpg",
-    desc: "우아하고 차가운 느낌의 대형 트리",
+    desc: "황동 기어와 원목 조각 호두까기 인형이 차이콥스키 호두까기 인형 모음곡을 들려주는 클래식 오르골",
+  },
+  108: {
+    name: "노르딕 보태니컬 골드림 크리스탈 홀리데이 와인 디켄터",
+    cat: "리빙",
+    price: 410000,
+    desc: "솔잎과 열매를 입체 각인한 핸드블로운 엠버 & 에메랄드 크리스탈에 솔방울 황동 스토퍼가 더해진 디켄터",
   },
 };
 
@@ -249,7 +273,7 @@ const getShopProduct = (product) => {
     cat: s.cat ?? product.cat ?? product.category,
     price: s.price ?? product.price,
     desc: s.desc ?? product.desc ?? "",
-    img: s.img || mainImg,
+    img: resolveSeasonImg(product.id) || mainImg,
     mainImg,
   };
 };
@@ -545,12 +569,6 @@ export default function Shop({
                       onKeyDown={(e) => buyFromImage(e, product)}
                       onError={(e) => fallbackToMainImage(e, product)}
                     />
-
-                    {product.badge && (
-                      <span className="shop-product-badge">
-                        {product.badge}
-                      </span>
-                    )}
                     <button
                       type="button"
                       className={`shop-favorite ${wishIds.includes(product.id) ? "is-active" : ""}`}
