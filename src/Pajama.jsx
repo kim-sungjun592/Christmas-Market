@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   Truck,
 } from "lucide-react";
-import "./pajama.css";
+import "./Pajama.css";
 
 /* ============================================================
    ✏️ 이미지 설정 — 이미지를 넣거나 바꾸고 싶으면 여기만 수정하세요!
