@@ -3,7 +3,7 @@
    ============================================================ */
 .tp-page {
   min-height: 100vh;
-  padding: 75px 0 96px;
+  padding: 65px 0 96px;
   background: var(--paper, #fbfaf6);
   color: var(--ink, #292c27);
   font-family: "Noto Sans KR", "DM Sans", sans-serif;
@@ -17,14 +17,22 @@
   border: 0;
 }
 
-/* ---------- 상단 풀와이드 히어로 슬라이더 ---------- */
+/* ============================================================
+   1. 상단 히어로 배너 카드 (Mobile-First: 768px 미만 기본)
+   ============================================================ */
+.tp-hero-wrap {
+  width: 100%;
+  padding: 8px 16px 0;
+  margin-bottom: 48px;
+}
 .tp-hero-slider {
   position: relative;
   width: 100%;
-  height: 520px;
-  margin-bottom: 72px;
+  height: 480px;
+  border-radius: 24px;
   overflow: hidden;
   background: #1d2b24;
+  box-shadow: 0 12px 32px rgba(20, 32, 26, 0.14);
 }
 .tp-hero-track {
   display: flex;
@@ -37,21 +45,25 @@
   flex: 0 0 100%;
   width: 100%;
   height: 100%;
+  padding: 20px;
   background-position: center center;
   background-size: cover;
   background-repeat: no-repeat;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: space-between;
 }
+
+/* 모바일: 하단 텍스트 가독성을 위한 세로 다크 그라데이션 */
 .tp-hero-slide.is-white::before {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.52) 0%,
-    rgba(0, 0, 0, 0.18) 55%,
-    rgba(0, 0, 0, 0) 100%
+    180deg,
+    rgba(0, 0, 0, 0.16) 0%,
+    rgba(0, 0, 0, 0.34) 44%,
+    rgba(0, 0, 0, 0.88) 100%
   );
 }
 .tp-hero-slide.is-black::before {
@@ -59,44 +71,99 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(255, 255, 255, 0.28) 55%,
-    rgba(255, 255, 255, 0) 100%
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.55) 45%,
+    rgba(255, 255, 255, 0.9) 100%
   );
 }
+
+/* 상단 스페셜 뱃지 그룹 */
+.tp-hero-badges {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.tp-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  white-space: nowrap;
+}
+.tp-hero-badge.is-primary {
+  background: rgba(158, 42, 43, 0.86);
+  color: #ffffff;
+  font-weight: 600;
+}
+.tp-hero-badge.is-secondary {
+  background: rgba(20, 24, 22, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 500;
+}
+
+/* 하단 카피 & 버튼 영역 */
 .tp-hero-inner {
   position: relative;
-  z-index: 1;
-  width: min(1349px, 90%);
-  margin: 0 auto;
-  padding: 0 44px;
+  z-index: 2;
+  width: 100%;
 }
 .tp-hero-caption {
-  max-width: 560px;
+  width: 100%;
   text-align: left;
 }
+.tp-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.tp-hero-bullet {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d4a359;
+  flex-shrink: 0;
+}
 .tp-hero-caption h2 {
-  margin: 0 0 14px;
-  font-size: clamp(26px, 3.2vw, 42px);
-  font-weight: 700;
-  line-height: 1.35;
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.3;
   letter-spacing: -0.03em;
   white-space: pre-line;
   word-break: keep-all;
 }
 .tp-hero-caption p {
-  margin: 0 0 26px;
-  font-size: clamp(14px, 1.3vw, 17px);
-  line-height: 1.65;
-  white-space: pre-line;
+  margin: 0 0 18px;
+  font-size: 12px;
+  line-height: 1.55;
   word-break: keep-all;
 }
-.tp-hero-slide.is-white .tp-hero-caption h2,
-.tp-hero-slide.is-white .tp-hero-caption p {
-  color: #ffffff;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+.tp-hero-slide.is-white .tp-hero-eyebrow {
+  color: rgba(255, 255, 255, 0.92);
 }
+.tp-hero-slide.is-white .tp-hero-caption h2 {
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.tp-hero-slide.is-white .tp-hero-caption p {
+  color: rgba(255, 255, 255, 0.85);
+}
+.tp-hero-slide.is-black .tp-hero-eyebrow,
 .tp-hero-slide.is-black .tp-hero-caption h2 {
   color: #1a1c19;
 }
@@ -104,81 +171,110 @@
   color: #363934;
 }
 
+/* 좌측 하단 CTA 아웃라인 필 버튼 */
 .tp-hero-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 24px;
-  border-radius: 6px;
-  background: #4b4f4c;
+  padding: 10px 20px;
+  border-radius: 9999px;
+  background: rgba(23, 45, 36, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   color: #ffffff;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  box-shadow: 0 3px 0 #2f3230;
+  white-space: nowrap;
   transition:
     transform 0.15s,
     background 0.2s,
-    box-shadow 0.15s;
+    border-color 0.2s;
 }
 .tp-hero-btn:hover {
   background: var(--pine, #173d32);
-  box-shadow: 0 3px 0 #0e261f;
+  border-color: rgba(255, 255, 255, 0.65);
   transform: translateY(-1px);
 }
 .tp-hero-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #0e261f;
+  transform: translateY(1px);
 }
 
+/* 좌우 원형 화살표 버튼 */
 .tp-hero-arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
   z-index: 3;
-  width: 44px;
-  height: 44px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(0, 0, 0, 0.32);
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   color: #ffffff;
   transition: background 0.2s;
 }
 .tp-hero-arrow:hover {
-  background: rgba(0, 0, 0, 0.58);
+  background: rgba(0, 0, 0, 0.65);
 }
 .tp-hero-arrow.is-prev {
-  left: 18px;
+  left: 12px;
 }
 .tp-hero-arrow.is-next {
-  right: 18px;
+  right: 12px;
 }
 
-.tp-hero-dots {
+/* 우측 하단 도트 + 1 / 3 인디케이터 캡슐 */
+.tp-hero-indicator-pill {
   position: absolute;
-  left: 50%;
+  right: 20px;
   bottom: 20px;
-  transform: translateX(-50%);
   z-index: 3;
-  display: flex;
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  padding: 7px 12px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.tp-hero-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 .tp-hero-dots button {
-  width: 9px;
-  height: 9px;
+  width: 6px;
+  height: 6px;
   padding: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.48);
+  background: rgba(255, 255, 255, 0.42);
   transition:
     width 0.25s,
     background 0.25s;
 }
 .tp-hero-dots button.is-active {
-  width: 24px;
+  width: 16px;
   background: #ffffff;
 }
+.tp-hero-count {
+  font:
+    500 11.5px/1 "DM Sans",
+    sans-serif;
+  color: rgba(255, 255, 255, 0.92);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
 
-/* ---------- 목록 (트리 컬렉션 & 구성품 컬렉션 공통) ---------- */
+/* ============================================================
+   2. 목록 (트리 컬렉션 & 구성품 컬렉션 공통)
+   ============================================================ */
 .tp-eyebrow {
   font:
     600 10px "DM Sans",
@@ -187,7 +283,7 @@
   color: var(--gold-deep, #a08b60);
 }
 .tp-catalog {
-  width: min(1349px, 90%);
+  width: min(1349px, calc(100% - 32px));
   margin: 0 auto;
   scroll-margin-top: 80px;
 }
@@ -198,7 +294,7 @@
 .tp-heading h2 {
   margin: 8px 0 5px;
   font:
-    400 30px "Gowun Batang",
+    400 26px "Gowun Batang",
     serif;
   color: var(--pine, #173d32);
 }
@@ -210,23 +306,34 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 16px 0 10px;
+  gap: 8px;
+  padding: 12px 0 10px;
   border-bottom: 1px solid #e9e4da;
 }
 .tp-pills {
+  flex: 1;
   display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.tp-pills::-webkit-scrollbar {
+  display: none;
 }
 .tp-pills button {
-  min-height: 34px;
-  padding: 0 16px;
+  min-height: 30px;
+  padding: 0 12px;
   border: 1px solid transparent;
   border-radius: 20px;
   background: transparent;
   color: #77766c;
-  font-size: 12px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: all 0.18s;
 }
 .tp-pills button:hover {
@@ -238,15 +345,79 @@
   background: var(--pine, #173d32);
   color: #fff;
 }
+
+/* ---------- 정렬 드롭다운 ---------- */
+.tp-sort-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
 .tp-sort {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  flex: 0 0 auto;
+  gap: 3px;
+  min-height: 30px;
+  padding: 0 6px;
+  border-radius: 6px;
   background: transparent;
   color: #6a6c62;
-  font-size: 12px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  transition:
+    background 0.18s,
+    color 0.18s;
 }
+.tp-sort:hover,
+.tp-sort-wrap.is-open .tp-sort {
+  background: rgba(23, 61, 50, 0.06);
+  color: var(--pine, #173d32);
+}
+.tp-sort-chevron {
+  transition: transform 0.2s ease;
+}
+.tp-sort-wrap.is-open .tp-sort-chevron {
+  transform: rotate(180deg);
+}
+.tp-sort-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  min-width: 124px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid #e3ddd1;
+  border-radius: 8px;
+  background: #fffef9;
+  box-shadow: 0 10px 24px rgba(23, 35, 29, 0.12);
+}
+.tp-sort-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: transparent;
+  color: #4f524a;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.tp-sort-option:hover {
+  background: #f4efe4;
+  color: var(--pine, #173d32);
+}
+.tp-sort-option.is-selected {
+  background: rgba(23, 61, 50, 0.08);
+  color: var(--pine, #173d32);
+  font-weight: 600;
+}
+
 .tp-result-line {
   display: flex;
   justify-content: space-between;
@@ -256,8 +427,8 @@
 }
 .tp-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px 19px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px 14px;
   padding-top: 11px;
 }
 .tp-card {
@@ -325,29 +496,7 @@
   color: var(--rose, #a24d4b);
 }
 .tp-quick {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 10px;
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border-radius: 4px;
-  background: rgba(255, 254, 249, 0.95);
-  color: var(--pine, #173d32);
-  font-size: 12px;
-  opacity: 0;
-  transform: translateY(7px);
-  transition:
-    opacity 0.2s,
-    transform 0.2s;
-}
-.tp-card:hover .tp-quick,
-.tp-quick:focus-visible {
-  opacity: 1;
-  transform: translateY(0);
+  display: none;
 }
 .tp-size {
   margin: 14px 0 5px;
@@ -397,20 +546,22 @@
   color: #fff;
 }
 
-/* ---------- 트리 구성품 배너 (public/img/tree/baner.png 배경) ---------- */
-/* ---------- 트리 구성품 배너 (public/img/tree/baner.png 배경) ---------- */
+/* ============================================================
+   3. 트리 구성품 배너 (public/img/tree/baner.png 배경)
+   ============================================================ */
 .tp-parts-banner {
-  width: min(1349px, 90%);
-  margin: 88px auto 52px;
+  width: min(1349px, calc(100% - 32px));
+  margin: 64px auto 40px;
 }
 .tp-parts-box {
   position: relative;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 40px;
-  min-height: 320px;
-  padding: 48px 46px;
+  gap: 24px;
+  min-height: 280px;
+  padding: 30px 24px;
   border-radius: 8px;
   border: 1px solid var(--line, #e6e1d7);
   background-color: var(--paper, #fbfaf6);
@@ -463,211 +614,159 @@
   font-weight: 600;
 }
 
-.tp-guide-item {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.tp-guide-item strong {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--pine, #173d32);
-}
-.tp-guide-item span {
-  font-size: 12px;
-  color: #4f524a;
-  word-break: keep-all;
-}
-/* ---------- 반응형 ---------- */
-@media (max-width: 900px) {
+/* ============================================================
+   4. 데스크톱 반응형 미디어 쿼리 (768px 이상)
+   ============================================================ */
+@media (min-width: 768px) {
+  .tp-page {
+    padding-top: 75px;
+  }
+
+  /* 히어로 배너: 와이드 파노라마 비율로 확장 */
+  .tp-hero-wrap {
+    width: min(1349px, 90%);
+    margin: 0 auto 68px;
+    padding: 12px 0 0;
+  }
   .tp-hero-slider {
     height: 420px;
+    border-radius: 32px;
   }
-  .tp-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 26px 14px;
+  .tp-hero-slide {
+    padding: 36px 56px;
   }
-  .tp-quick {
-    display: none;
-  }
-  .tp-parts-box {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 30px 24px;
-    gap: 24px;
-  }
-}
-@media (max-width: 700px) {
-  .tp-page {
-    padding-top: 65px;
-  }
-  .tp-hero-slider {
-    height: 340px;
-    margin-bottom: 48px;
-  }
-  .tp-hero-inner {
-    padding: 0 12px;
-  }
-  .tp-hero-caption p {
-    display: none;
-  }
-  .tp-hero-arrow {
-    width: 34px;
-    height: 34px;
-  }
-  .tp-hero-arrow.is-prev {
-    left: 8px;
-  }
-  .tp-hero-arrow.is-next {
-    right: 8px;
-  }
-  .tp-heading h2 {
-    font-size: 26px;
-  }
-  .tp-pills button {
-    padding: 0 13px;
-  }
-  .tp-parts-banner {
-    margin: 64px auto 40px;
-  }
-  @media (max-width: 700px) {
-    .tp-page {
-      padding-top: 65px;
-    }
-    .tp-hero-slider {
-      height: 340px;
-      margin-bottom: 48px;
-    }
-    .tp-hero-inner {
-      padding: 0 36px; /* 화살표와 텍스트가 겹치지 않게 여백 확보 */
-    }
-    .tp-hero-caption h2 {
-      font-size: 20px;
-      margin-bottom: 12px;
-    }
-    .tp-hero-caption p {
-      display: none;
-    }
 
-    /* 1. 바로가기 CTA 버튼 축소 */
-    .tp-hero-btn {
-      padding: 8px 14px;
-      font-size: 12px;
-      gap: 5px;
-      border-radius: 5px;
-    }
-    .tp-hero-btn svg {
-      width: 13px;
-      height: 13px;
-    }
-
-    /* 2. 좌우 화살표 버튼 및 아이콘 축소 */
-    .tp-hero-arrow {
-      width: 28px;
-      height: 28px;
-    }
-    .tp-hero-arrow svg {
-      width: 16px;
-      height: 16px;
-    }
-    .tp-hero-arrow.is-prev {
-      left: 8px;
-    }
-    .tp-hero-arrow.is-next {
-      right: 8px;
-    }
-
-    /* 3. 하단 슬라이드 점(dots) 축소 */
-    .tp-hero-dots {
-      bottom: 12px;
-      gap: 6px;
-    }
-    .tp-hero-dots button {
-      width: 7px;
-      height: 7px;
-    }
-    .tp-hero-dots button.is-active {
-      width: 18px;
-    }
-
-    .tp-heading h2 {
-      font-size: 26px;
-    }
-    .tp-pills button {
-      padding: 0 13px;
-    }
-    .tp-parts-banner {
-      margin: 64px auto 40px;
-    }
+  /* 데스크톱: 좌측 카피 가독성을 위한 가로 다크 그라데이션 */
+  .tp-hero-slide.is-white::before {
+    background: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.82) 0%,
+      rgba(0, 0, 0, 0.46) 46%,
+      rgba(0, 0, 0, 0.08) 100%
+    );
   }
-}
-@media (max-width: 700px) {
-  .tp-page {
-    padding-top: 65px;
+  .tp-hero-slide.is-black::before {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(255, 255, 255, 0.45) 48%,
+      rgba(255, 255, 255, 0.05) 100%
+    );
   }
-  .tp-hero-slider {
-    height: 340px;
-    margin-bottom: 48px;
+
+  .tp-hero-badge {
+    padding: 7px 15px;
+    font-size: 12px;
   }
-  .tp-hero-inner {
-    padding: 0 36px; /* 화살표와 텍스트가 겹치지 않게 여백 확보 */
+  .tp-hero-eyebrow {
+    font-size: 14px;
+    margin-bottom: 10px;
   }
   .tp-hero-caption h2 {
-    font-size: 20px;
-    margin-bottom: 12px;
+    font-size: clamp(32px, 3vw, 38px);
+    max-width: 600px;
+    margin: 0 0 14px;
   }
   .tp-hero-caption p {
-    display: none;
+    font-size: 15px;
+    max-width: 520px;
+    margin-bottom: 24px;
   }
-
-  /* 1. 바로가기 CTA 버튼 축소 */
   .tp-hero-btn {
-    padding: 8px 14px;
-    font-size: 12px;
-    gap: 5px;
-    border-radius: px;
+    padding: 12px 26px;
+    font-size: 14px;
   }
-  .tp-hero-btn svg {
-    width: 13px;
-    height: 13px;
-  }
-
-  /* 2. 좌우 화살표 버튼 및 아이콘 축소 */
   .tp-hero-arrow {
-    width: 28px;
-    height: 28px;
-  }
-  .tp-hero-arrow svg {
-    width: 16px;
-    height: 16px;
+    width: 42px;
+    height: 42px;
   }
   .tp-hero-arrow.is-prev {
-    left: 8px;
+    left: 18px;
   }
   .tp-hero-arrow.is-next {
-    right: 8px;
+    right: 18px;
+  }
+  .tp-hero-indicator-pill {
+    right: 56px;
+    bottom: 36px;
+    padding: 8px 14px;
   }
 
-  /* 3. 하단 슬라이드 점(dots) 축소 */
-  .tp-hero-dots {
-    bottom: 12px;
-    gap: 6px;
+  /* 컬렉션 및 필터 영역 데스크톱 확장 */
+  .tp-catalog,
+  .tp-parts-banner {
+    width: min(1349px, 90%);
   }
-  .tp-hero-dots button {
-    width: 7px;
-    height: 7px;
-  }
-  .tp-hero-dots button.is-active {
-    width: 18px;
-  }
-
   .tp-heading h2 {
-    font-size: 26px;
+    font-size: 30px;
+  }
+  .tp-filter-row {
+    gap: 12px;
+    padding: 16px 0 10px;
+  }
+  .tp-pills {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 8px;
   }
   .tp-pills button {
-    padding: 0 13px;
+    min-height: 34px;
+    padding: 0 16px;
+    font-size: 12.5px;
   }
+  .tp-sort {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    gap: 5px;
+  }
+  .tp-sort-menu {
+    min-width: 132px;
+  }
+
   .tp-parts-banner {
-    margin: 64px auto 40px;
+    margin: 88px auto 52px;
+  }
+  .tp-parts-box {
+    flex-direction: row;
+    align-items: center;
+    gap: 40px;
+    min-height: 320px;
+    padding: 48px 46px;
+  }
+}
+
+/* ============================================================
+   5. 대형 데스크톱 그리드 (901px 이상: 4열 및 호버 퀵버튼)
+   ============================================================ */
+@media (min-width: 901px) {
+  .tp-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px 19px;
+  }
+  .tp-quick {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 4px;
+    background: rgba(255, 254, 249, 0.95);
+    color: var(--pine, #173d32);
+    font-size: 12px;
+    opacity: 0;
+    transform: translateY(7px);
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
+  }
+  .tp-card:hover .tp-quick,
+  .tp-quick:focus-visible {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

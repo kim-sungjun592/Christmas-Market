@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -22,8 +23,11 @@ const HERO_SLIDES = [
     id: 1,
     img: "/tree4.png",
     theme: "white",
+    badgePrimary: "★ 2024 HOLIDAY SPECIAL",
+    badgeSecondary: "주문제작 전문",
+    eyebrow: "대형트리 제작 이제 직접 확인하고 준비하세요",
     title: "크리스마스 쇼핑몰\n대형트리제작 부터 작은소품까지",
-    desc: "대형트리 제작\n이제 직접 확인하고 준비하세요",
+    desc: "백화점·호텔 로비의 웅장한 감동을 우리 공간에. 1.8m부터 5m 이상의 커스텀 초대형 트리 시공 솔루션.",
     cta: "바로가기",
     filterSize: "전체",
   },
@@ -31,8 +35,11 @@ const HERO_SLIDES = [
     id: 2,
     img: "/tree6.png",
     theme: "white",
+    badgePrimary: "★ CUSTOM INSTALLATION",
+
+    eyebrow: "대형조형물 이제 직접 확인하고 준비하세요",
     title: "크리스마스 쇼핑몰\n크리스마스 대형조형물 제작",
-    desc: "대형조형물\n이제 직접 확인하고 준비하세요",
+    desc: "매장 외관과 포토존을 빛내는 맞춤형 대형 오브제와 야외 조명 연출까지 한 번에 준비하세요.",
     cta: "바로가기",
     filterSize: "대형",
   },
@@ -40,8 +47,11 @@ const HERO_SLIDES = [
     id: 3,
     img: "/tree1.png",
     theme: "white",
+    badgePrimary: "★ WINTER HOME DECO",
+    badgeSecondary: "당일발송 가능",
+    eyebrow: "원룸·책상·선물용으로 딱 좋은 감성 데코",
     title: "작은 공간에도 따뜻한 겨울\n테이블 미니 트리 컬렉션",
-    desc: "원룸·책상·선물용으로 딱 좋은\n감성 미니 트리를 만나보세요",
+    desc: "협탁과 테이블 위에서도 포근한 연말 분위기를 완성하는 미니 트리 & 오너먼트 세트.",
     cta: "미니 트리 보기",
     filterSize: "미니",
   },
@@ -141,6 +151,60 @@ const getTree = (product) => {
     desc: t.desc ?? product.desc ?? "",
   };
 };
+
+// 정렬 드롭다운 컴포넌트
+function SortDropdown({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
+
+  return (
+    <div className={`tp-sort-wrap ${open ? "is-open" : ""}`} ref={wrapRef}>
+      <button
+        type="button"
+        className="tp-sort"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        <span>{SORTS[value].label}</span>
+        <ChevronDown size={15} className="tp-sort-chevron" />
+      </button>
+
+      {open && (
+        <ul className="tp-sort-menu" role="listbox" aria-label="정렬 기준">
+          {SORTS.map((sort, idx) => {
+            const selected = idx === value;
+            return (
+              <li key={sort.key} role="option" aria-selected={selected}>
+                <button
+                  type="button"
+                  className={`tp-sort-option ${selected ? "is-selected" : ""}`}
+                  onClick={() => {
+                    onChange(idx);
+                    setOpen(false);
+                  }}
+                >
+                  <span>{sort.label}</span>
+                  {selected && <Check size={13} />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 // 이미지 파일이 아직 없을 때 경로를 안내하고, 파일을 넣으면 자동으로 이미지를 띄우는 컴포넌트
 function PartImage({ src, alt, onBuy }) {
@@ -293,84 +357,116 @@ export default function Tree({
   return (
     <div className="tp-page">
       <main>
-        {/* 상단 풀와이드 히어로 슬라이더 */}
-        <section
-          className="tp-hero-slider"
-          aria-label="크리스마스 트리 프로모션"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
-          <div
-            className="tp-hero-track"
-            style={{ transform: `translate3d(-${slideIndex * 100}%, 0, 0)` }}
+        {/* 상단 히어로 배너 카드 슬라이더 */}
+        <div className="tp-hero-wrap">
+          <section
+            className="tp-hero-slider"
+            aria-label="크리스마스 트리 프로모션"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
           >
-            {HERO_SLIDES.map((slide) => (
-              <div
-                key={slide.id}
-                className={`tp-hero-slide is-${slide.theme || "white"}`}
-                style={{ backgroundImage: `url("${slide.img}")` }}
-              >
-                {slide.title && (
-                  <div className="tp-hero-inner">
-                    <div className="tp-hero-caption">
-                      <h2>{slide.title}</h2>
-                      {slide.desc && <p>{slide.desc}</p>}
-                      {slide.cta && (
-                        <button
-                          type="button"
-                          className="tp-hero-btn"
-                          onClick={() => handleSlideAction(slide)}
-                        >
-                          <ArrowRight size={16} />
-                          <span>{slide.cta}</span>
-                        </button>
-                      )}
-                    </div>
+            <div
+              className="tp-hero-track"
+              style={{ transform: `translate3d(-${slideIndex * 100}%, 0, 0)` }}
+            >
+              {HERO_SLIDES.map((slide) => (
+                <div
+                  key={slide.id}
+                  className={`tp-hero-slide is-${slide.theme || "white"}`}
+                  style={{ backgroundImage: `url("${slide.img}")` }}
+                >
+                  {/* 상단 스페셜 뱃지 */}
+                  <div className="tp-hero-badges">
+                    {slide.badgePrimary && (
+                      <span className="tp-hero-badge is-primary">
+                        {slide.badgePrimary}
+                      </span>
+                    )}
+                    {slide.badgeSecondary && (
+                      <span className="tp-hero-badge is-secondary">
+                        {slide.badgeSecondary}
+                      </span>
+                    )}
                   </div>
-                )}
-              </div>
-            ))}
-          </div>
 
-          {HERO_SLIDES.length > 1 && (
-            <>
-              <button
-                type="button"
-                className="tp-hero-arrow is-prev"
-                onClick={prevSlide}
-                aria-label="이전 슬라이드"
-              >
-                <ChevronLeft size={24} />
-              </button>
-              <button
-                type="button"
-                className="tp-hero-arrow is-next"
-                onClick={nextSlide}
-                aria-label="다음 슬라이드"
-              >
-                <ChevronRight size={24} />
-              </button>
+                  {/* 하단 텍스트 및 CTA */}
+                  {slide.title && (
+                    <div className="tp-hero-inner">
+                      <div className="tp-hero-caption">
+                        {slide.eyebrow && (
+                          <div className="tp-hero-eyebrow">
+                            <span
+                              className="tp-hero-bullet"
+                              aria-hidden="true"
+                            />
+                            <span>{slide.eyebrow}</span>
+                          </div>
+                        )}
+                        <h2>{slide.title}</h2>
+                        {slide.desc && <p>{slide.desc}</p>}
+                        {slide.cta && (
+                          <button
+                            type="button"
+                            className="tp-hero-btn"
+                            onClick={() => handleSlideAction(slide)}
+                          >
+                            <span>{slide.cta}</span>
+                            <ArrowRight size={15} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
 
-              <div
-                className="tp-hero-dots"
-                role="tablist"
-                aria-label="슬라이드 선택"
-              >
-                {HERO_SLIDES.map((slide, idx) => (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={slideIndex === idx}
-                    aria-label={`${idx + 1}번 슬라이드`}
-                    className={slideIndex === idx ? "is-active" : ""}
-                    onClick={() => setSlideIndex(idx)}
-                  />
-                ))}
-              </div>
-            </>
-          )}
-        </section>
+            {HERO_SLIDES.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="tp-hero-arrow is-prev"
+                  onClick={prevSlide}
+                  aria-label="이전 슬라이드"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <button
+                  type="button"
+                  className="tp-hero-arrow is-next"
+                  onClick={nextSlide}
+                  aria-label="다음 슬라이드"
+                >
+                  <ChevronRight size={20} />
+                </button>
+
+                {/* 우측 하단 도트 + 페이지 카운트 캡슐 */}
+                <div className="tp-hero-indicator-pill">
+                  <div
+                    className="tp-hero-dots"
+                    role="tablist"
+                    aria-label="슬라이드 선택"
+                  >
+                    {HERO_SLIDES.map((slide, idx) => (
+                      <button
+                        key={slide.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={slideIndex === idx}
+                        aria-label={`${idx + 1}번 슬라이드`}
+                        className={slideIndex === idx ? "is-active" : ""}
+                        onClick={() => setSlideIndex(idx)}
+                      />
+                    ))}
+                  </div>
+                  <span className="tp-hero-count" aria-live="polite">
+                    {slideIndex + 1} / {HERO_SLIDES.length}
+                  </span>
+                </div>
+              </>
+            )}
+          </section>
+        </div>
 
         {/* 1. 트리 목록 */}
         <section
@@ -397,14 +493,7 @@ export default function Tree({
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              className="tp-sort"
-              onClick={() => setSortIndex((i) => (i + 1) % SORTS.length)}
-            >
-              {SORTS[sortIndex].label}
-              <ChevronDown size={15} />
-            </button>
+            <SortDropdown value={sortIndex} onChange={setSortIndex} />
           </div>
 
           <div className="tp-result-line">
@@ -531,14 +620,7 @@ export default function Tree({
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              className="tp-sort"
-              onClick={() => setPartSortIndex((i) => (i + 1) % SORTS.length)}
-            >
-              {SORTS[partSortIndex].label}
-              <ChevronDown size={15} />
-            </button>
+            <SortDropdown value={partSortIndex} onChange={setPartSortIndex} />
           </div>
 
           <div className="tp-result-line">

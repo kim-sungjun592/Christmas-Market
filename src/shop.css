@@ -693,7 +693,6 @@
   }
   .shop-category-row {
     align-items: flex-start;
-    max-width: 100px;
   }
   .shop-category-pills {
     gap: 4px;
@@ -701,12 +700,9 @@
   .shop-category-pills button {
     min-height: 29px;
     padding: 0 9px;
-    font-size: 8px;
+    font-size: 12px;
   }
-  .shop-sort {
-    margin-top: 7px;
-    font-size: 8px;
-  }
+
   .shop-product-grid {
     gap: 23px 10px;
   }
