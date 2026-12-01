@@ -18,7 +18,7 @@ import "./pajama.css";
    · 파일명 대신 "/경로.png" 나 "https://..." 주소를 써도 돼요
    · 파일이 아직 없으면 "이미지 준비중" 박스가 대신 보여요 (에러 안 나요)
    ============================================================ */
-const WEAR_IMG_DIR = "/"; // 파일명 앞에 붙는 폴더 (public 폴더 기준)
+const WEAR_IMG_DIR = "/img/pajama/"; // 파일명 앞에 붙는 폴더 (public 폴더 기준)
 
 const WEAR_IMAGES = {
   // THEME 1. 올인원 시그니처 베스트
@@ -55,8 +55,9 @@ const WEAR_IMAGES = {
 
 // 큰 화보/배너 이미지 (선택) — 비워두면("") 디자인된 배경이 대신 나와요
 const ART_IMAGES = {
-  story: "", // THEME 2 왼쪽 대형 스토리 화보
-  editorial: "", // THEME 3 상단 타탄 체크 에디토리얼 배너
+  hero: "/img/pajama/hero1.png", // THEME 1 상단 올인원 그랜드 히어로 배너
+  story: "/img/pajama/hero2.png", // THEME 2 왼쪽 대형 스토리 화보
+  editorial: "/img/pajama/hero3.png", // THEME 3 상단 타탄 체크 에디토리얼 배너
 };
 
 /* ============================================================
@@ -193,14 +194,6 @@ const RAW = [
   // ----- THEME 3 -----
   [
     3,
-    "로열 타탄 커플 파자마 (여성)",
-    "커플",
-    49900,
-    72000,
-    "타탄 체크 플란넬 상하복",
-  ],
-  [
-    3,
     "로열 타탄 커플 파자마 (남성)",
     "커플",
     49900,
@@ -209,11 +202,11 @@ const RAW = [
   ],
   [
     3,
-    "타탄 플란넬 롱 원피스",
-    "원피스",
-    55900,
-    80000,
-    "발목까지 내려오는 롱 원피스 잠옷",
+    "로열 타탄 커플 파자마 (여성)",
+    "커플",
+    49900,
+    72000,
+    "타탄 체크 플란넬 상하복",
   ],
   [
     3,
@@ -222,6 +215,14 @@ const RAW = [
     59900,
     85000,
     "로브와 슬리퍼를 함께 담은 세트",
+  ],
+  [
+    3,
+    "타탄 플란넬 롱 원피스",
+    "원피스",
+    55900,
+    80000,
+    "발목까지 내려오는 롱 원피스 잠옷",
   ],
   // ----- THEME 4 -----
   [
@@ -657,7 +658,16 @@ export default function Pajama({
   return (
     <div className="pj-page">
       {/* ② 올인원 그랜드 히어로 배너 */}
-      <section className="pj-hero">
+      <section
+        className={`pj-hero${ART_IMAGES.hero ? " has-bg" : ""}`}
+        style={
+          ART_IMAGES.hero
+            ? {
+                backgroundImage: `linear-gradient(rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.65)), url("${resolveImg(ART_IMAGES.hero)}")`,
+              }
+            : undefined
+        }
+      >
         <p className="pj-hero-eyebrow">{HERO.eyebrow}</p>
         <h1>
           {HERO.title.split("\n").map((line, i) => (
@@ -669,14 +679,6 @@ export default function Pajama({
             <li key={c}>{c}</li>
           ))}
         </ul>
-        <button
-          type="button"
-          className="pj-hero-cta"
-          onClick={() => setCoupon(true)}
-          disabled={coupon}
-        >
-          {coupon ? "쿠폰팩 받기 완료 ✓" : "15% 통합 쿠폰팩 받기 🔔"}
-        </button>
       </section>
 
       {/* ③ 스티키 6대 테마 퀵 점프 내비게이션 */}

@@ -14,6 +14,13 @@
   --ink: #292c27;
   --muted: #79786d;
   --line: #e6e1d7;
+
+  /* ★ 사이트 공통 가로폭 — nav 로고/아이콘, 배너, 본문, 푸터가 모두 이 값을 같이 써서 좌우 끝선이 항상 일치해요 */
+  --site-max: 1349px;
+  --site-w: min(var(--site-max), 92%);
+  --site-gutter: max(4%, calc((100% - var(--site-max)) / 2));
+  /* 히어로 배너 비율(가로/세로) — 이미지가 안 잘리게 높이를 이 비율로 자동 계산해요 */
+  --hero-ratio: 1349 / 716;
 }
 
 * {
@@ -44,7 +51,7 @@ button {
   right: 0;
   z-index: 30;
   height: 70px;
-  padding: 0 4vw;
+  padding: 0 var(--site-gutter);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -197,7 +204,7 @@ button {
   z-index: 29;
   background: rgba(251, 249, 245, 0.98);
   border-bottom: 1px solid var(--line);
-  padding: 14px 4vw;
+  padding: 14px var(--site-gutter);
   box-shadow: 0 12px 30px rgba(17, 40, 29, 0.08);
 }
 
@@ -288,7 +295,7 @@ button {
 
 .hero-carousel {
   position: relative;
-  width: min(1349px, 92%);
+  width: var(--site-w);
   margin: 0 auto;
   border-radius: 14px;
   overflow: hidden;
@@ -306,7 +313,10 @@ button {
   position: relative;
   flex: 0 0 100%;
   width: 100%;
-  height: clamp(560px, 74vh, 760px);
+  height: auto;
+  aspect-ratio: var(--hero-ratio);
+  min-height: 440px;
+  max-height: 820px;
   overflow: hidden;
 }
 
@@ -796,7 +806,7 @@ button {
    본문 / 섹션 제목 / 상품 그리드
    ============================================================ */
 .wrap {
-  width: min(1349px, 92%);
+  width: var(--site-w);
   margin: 0 auto;
   padding: 76px 0;
 }
@@ -901,8 +911,7 @@ button {
   margin-top: 96px;
 }
 .tree-hero {
-  max-width: 1400px;
-  max-height: 480px;
+  max-width: 100%;
   margin: 0 auto 24px;
   border-radius: 6px;
   overflow: hidden;
@@ -911,7 +920,7 @@ button {
 .tree-hero img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
 }
 .tree-split {
   display: grid;
@@ -1307,7 +1316,7 @@ button {
   font-family: "Noto Sans KR", "DM Sans", sans-serif;
 }
 .sf-inner {
-  width: min(1349px, 92%);
+  width: var(--site-w);
   margin: 0 auto;
   padding: 56px 0 42px;
 }
@@ -1773,13 +1782,21 @@ button {
 @media (max-width: 680px) {
   .nav {
     height: 62px;
-    padding: 0 14px;
+    padding: 0 var(--site-gutter);
+    gap: 8px;
+  }
+  .nav-r {
+    gap: 0;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
   }
   .gnb-badge {
     display: none;
   }
   .gnb-brand-main strong {
-    font-size: 18px;
+    font-size: 16px;
   }
   .gnb-search-bar {
     top: 62px;
@@ -1790,6 +1807,7 @@ button {
   }
   .hero-slide {
     height: 640px;
+    max-height: none;
   }
   /* hero1: 제목 + 버튼을 중앙 하단에 크게 배치 (하단 점 인디케이터 위) */
   .legacy-slide .scene-title {
