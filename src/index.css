@@ -634,11 +634,11 @@ button {
 .scene-title {
   position: absolute;
   left: 6%;
-  top: 3.9cqw;
+  top: 7.9cqw;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2cqw;
+  gap: 3cqw;
   pointer-events: none;
 }
 
@@ -1811,12 +1811,12 @@ button {
   }
   /* hero1: 제목 + 버튼을 중앙 하단에 크게 배치 (하단 점 인디케이터 위) */
   .legacy-slide .scene-title {
-    left: -30%;
+    left: 0%;
     right: 0;
-    top: 20%;
-    bottom: 60px;
-    align-items: center;
-    text-align: center;
+    top: 30%;
+    bottom: 20px;
+    align-items: bottom;
+    text-align: bottom;
     gap: 5cqw;
   }
   .legacy-slide .st-main {
@@ -1833,14 +1833,21 @@ button {
     right: 14px;
     left: 14px;
     justify-content: space-between;
-    flex-wrap: wrap;
+    flex-wrap: nowrap; /* 줄바꿈 방지 */
+    overflow-x: auto; /* 넘칠 때 가로 스크롤 허용 */
+    gap: 8px; /* 옵션 간 최소 간격 */
     border-radius: 14px;
+    scrollbar-width: none;
   }
   .yh-ctrl-divider {
     display: none;
   }
   .yh-content {
     padding: 76px 24px 36px;
+  }
+  .yh-controls > * {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
   .yh-headline {
     font-size: 26px;

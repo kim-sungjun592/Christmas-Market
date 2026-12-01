@@ -530,4 +530,144 @@
   .tp-parts-banner {
     margin: 64px auto 40px;
   }
+  @media (max-width: 700px) {
+    .tp-page {
+      padding-top: 65px;
+    }
+    .tp-hero-slider {
+      height: 340px;
+      margin-bottom: 48px;
+    }
+    .tp-hero-inner {
+      padding: 0 36px; /* 화살표와 텍스트가 겹치지 않게 여백 확보 */
+    }
+    .tp-hero-caption h2 {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+    .tp-hero-caption p {
+      display: none;
+    }
+
+    /* 1. 바로가기 CTA 버튼 축소 */
+    .tp-hero-btn {
+      padding: 8px 14px;
+      font-size: 12px;
+      gap: 5px;
+      border-radius: 5px;
+    }
+    .tp-hero-btn svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* 2. 좌우 화살표 버튼 및 아이콘 축소 */
+    .tp-hero-arrow {
+      width: 28px;
+      height: 28px;
+    }
+    .tp-hero-arrow svg {
+      width: 16px;
+      height: 16px;
+    }
+    .tp-hero-arrow.is-prev {
+      left: 8px;
+    }
+    .tp-hero-arrow.is-next {
+      right: 8px;
+    }
+
+    /* 3. 하단 슬라이드 점(dots) 축소 */
+    .tp-hero-dots {
+      bottom: 12px;
+      gap: 6px;
+    }
+    .tp-hero-dots button {
+      width: 7px;
+      height: 7px;
+    }
+    .tp-hero-dots button.is-active {
+      width: 18px;
+    }
+
+    .tp-heading h2 {
+      font-size: 26px;
+    }
+    .tp-pills button {
+      padding: 0 13px;
+    }
+    .tp-parts-banner {
+      margin: 64px auto 40px;
+    }
+  }
+}
+@media (max-width: 700px) {
+  .tp-page {
+    padding-top: 65px;
+  }
+  .tp-hero-slider {
+    height: 340px;
+    margin-bottom: 48px;
+  }
+  .tp-hero-inner {
+    padding: 0 36px; /* 화살표와 텍스트가 겹치지 않게 여백 확보 */
+  }
+  .tp-hero-caption h2 {
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+  .tp-hero-caption p {
+    display: none;
+  }
+
+  /* 1. 바로가기 CTA 버튼 축소 */
+  .tp-hero-btn {
+    padding: 8px 14px;
+    font-size: 12px;
+    gap: 5px;
+    border-radius: px;
+  }
+  .tp-hero-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* 2. 좌우 화살표 버튼 및 아이콘 축소 */
+  .tp-hero-arrow {
+    width: 28px;
+    height: 28px;
+  }
+  .tp-hero-arrow svg {
+    width: 16px;
+    height: 16px;
+  }
+  .tp-hero-arrow.is-prev {
+    left: 8px;
+  }
+  .tp-hero-arrow.is-next {
+    right: 8px;
+  }
+
+  /* 3. 하단 슬라이드 점(dots) 축소 */
+  .tp-hero-dots {
+    bottom: 12px;
+    gap: 6px;
+  }
+  .tp-hero-dots button {
+    width: 7px;
+    height: 7px;
+  }
+  .tp-hero-dots button.is-active {
+    width: 18px;
+  }
+
+  .tp-heading h2 {
+    font-size: 26px;
+  }
+  .tp-pills button {
+    padding: 0 13px;
+  }
+  .tp-parts-banner {
+    margin: 64px auto 40px;
+  }
 }
