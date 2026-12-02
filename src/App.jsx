@@ -7,7 +7,6 @@ import {
   ChevronRight,
   Clock,
   Flame,
-  Gift,
   Heart,
   LogOut,
   Mail,
@@ -21,6 +20,7 @@ import Shop from "./shop";
 import Tree from "./Tree";
 import Pajama from "./Pajama";
 import ProductCheckout from "./ProductCheckout";
+import ProductDetail from "./ProductDetail";
 import MyPage from "./MyPage";
 
 // ★ 첨부하신 이미지를 public/chalet-hero.jpg 로 저장해 주세요.
@@ -598,116 +598,6 @@ function Auth({ onClose, onLogin }) {
   );
 }
 
-function Checkout({ items, total, user, onClose, onPaid }) {
-  const [f, setF] = useState({
-    name: user.name,
-    addr: "",
-    card: "",
-    exp: "",
-    cvc: "",
-  });
-  const [err, setErr] = useState("");
-  const [busy, setBusy] = useState(false);
-  const set =
-    (k, fn = (v) => v) =>
-    (e) =>
-      setF({ ...f, [k]: fn(e.target.value) });
-  const fmtCard = (v) =>
-    v
-      .replace(/\D/g, "")
-      .slice(0, 16)
-      .replace(/(.{4})/g, "$1 ")
-      .trim();
-  const fmtExp = (v) => {
-    const d = v.replace(/\D/g, "").slice(0, 4);
-    return d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d;
-  };
-  const pay = (e) => {
-    e.preventDefault();
-    setErr("");
-    if (!f.name.trim() || !f.addr.trim())
-      return setErr("받는 분과 배송지를 입력해주세요.");
-    if (f.card.replace(/\s/g, "").length !== 16)
-      return setErr("카드번호 16자리를 입력해주세요.");
-    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(f.exp))
-      return setErr("유효기간은 MM/YY 형식이에요.");
-    if (!/^\d{3}$/.test(f.cvc)) return setErr("CVC 3자리를 입력해주세요.");
-    setBusy(true);
-    setTimeout(
-      () =>
-        onPaid({
-          no: "NM" + Date.now().toString().slice(-8),
-          total,
-          itemName:
-            items.length > 1
-              ? `${items[0].name} 외 ${items.length - 1}건`
-              : items[0]?.name || "",
-        }),
-      1300,
-    );
-  };
-  return (
-    <Modal title="결제하기" onClose={onClose}>
-      <div className="sum">
-        {items.map((i) => (
-          <div key={i.id}>
-            {i.name} × {i.qty}
-          </div>
-        ))}
-        <div className="total">
-          <span>총 결제금액</span>
-          <span className="price">{won(total)}</span>
-        </div>
-      </div>
-      <form onSubmit={pay}>
-        <label className="field">
-          받는 분<input value={f.name} onChange={set("name")} />
-        </label>
-        <label className="field">
-          배송지
-          <input
-            value={f.addr}
-            onChange={set("addr")}
-            placeholder="주소를 입력하세요"
-          />
-        </label>
-        <label className="field">
-          카드번호
-          <input
-            inputMode="numeric"
-            value={f.card}
-            onChange={set("card", fmtCard)}
-            placeholder="0000 0000 0000 0000"
-          />
-        </label>
-        <div className="two">
-          <label className="field">
-            유효기간
-            <input
-              value={f.exp}
-              onChange={set("exp", fmtExp)}
-              placeholder="MM/YY"
-            />
-          </label>
-          <label className="field">
-            CVC
-            <input
-              inputMode="numeric"
-              maxLength={3}
-              value={f.cvc}
-              onChange={set("cvc", (v) => v.replace(/\D/g, ""))}
-            />
-          </label>
-        </div>
-        {err && <p className="err">{err}</p>}
-        <button className="btn full" disabled={busy}>
-          {busy ? "결제 처리 중…" : `${won(total)} 결제`}
-        </button>
-      </form>
-    </Modal>
-  );
-}
-
 function Footer({ onGoPage, onOpenView, user, wishCount, cartCount }) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1002,11 +892,13 @@ export default function App() {
   const [page, setPage] = useState("main");
   const [pajamaTheme, setPajamaTheme] = useState(null); // 배너에서 누른 테마 번호(1~6)
   const [view, setView] = useState(null);
-  const [order, setOrder] = useState(null);
-  const [buyItem, setBuyItem] = useState(null);
+  const [detailItem, setDetailItem] = useState(null); // 상세 페이지에 보여줄 상품
+  const [checkout, setCheckout] = useState(null); // { key, items, fromCart }
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const returnPageRef = useRef("main");
+  const returnPageRef = useRef("main"); // 상세/결제를 시작한 목록 페이지
+  const checkoutBackRef = useRef("main"); // 결제 페이지에서 '뒤로' 갈 곳
+  const pendingCartRef = useRef(false); // 로그인 후 장바구니 결제로 이어가기
   const [wish, setWish] = useState(() =>
     load("cm_wish", []).filter((w) => w && typeof w === "object"),
   );
@@ -1030,6 +922,14 @@ export default function App() {
     setPage("pajama");
   }, []);
   const closeCheckout = useCallback(
+    () => setPage(checkoutBackRef.current || "main"),
+    [],
+  );
+  const continueShopping = useCallback(
+    () => setPage(returnPageRef.current || "main"),
+    [],
+  );
+  const closeDetail = useCallback(
     () => setPage(returnPageRef.current || "main"),
     [],
   );
@@ -1076,17 +976,15 @@ export default function App() {
   const total = items.reduce((s, i) => s + i.price * i.qty, 0);
   const count = cart.reduce((s, c) => s + c.qty, 0);
 
-  const add = (id, info) => {
+  const add = (id, info, qty = 1) => {
     const base = ALL_PRODUCTS.find((x) => x.id === id);
     const changed =
       info && (!base || info.name !== base.name || info.price !== base.price);
     const key = changed ? `shop-${id}` : id;
-    const line = changed
-      ? { id: key, pid: id, info, qty: 1 }
-      : { id: key, qty: 1 };
+    const line = changed ? { id: key, pid: id, info, qty } : { id: key, qty };
     setCart((c) =>
       c.some((x) => x.id === key)
-        ? c.map((x) => (x.id === key ? { ...x, qty: x.qty + 1 } : x))
+        ? c.map((x) => (x.id === key ? { ...x, qty: x.qty + qty } : x))
         : [...c, line],
     );
     const name = changed ? info.name : base?.name;
@@ -1098,9 +996,44 @@ export default function App() {
         .map((x) => (x.id === id ? { ...x, qty: x.qty + d } : x))
         .filter((x) => x.qty > 0),
     );
-  const goCheckout = () => (user ? setView("checkout") : setView("auth"));
+  /* ── 결제 페이지(ProductCheckout) 열기 ── */
+  const openCheckout = (list, fromCart) => {
+    if (!list.length) return;
+    setCheckout({ key: Date.now(), items: list, fromCart });
+    setView(null);
+    setPage("checkout");
+  };
 
-  const buyNow = (id, info = {}) => {
+  // 장바구니 전체 결제 → ProductCheckout
+  const startCartCheckout = () => {
+    if (!items.length) return;
+    if (page !== "checkout") {
+      if (page !== "detail") returnPageRef.current = page;
+      checkoutBackRef.current = page;
+    }
+    openCheckout(
+      items.map((i) => ({ ...i })),
+      true,
+    );
+  };
+  const goCheckout = () => {
+    if (!items.length) return;
+    if (!user) {
+      pendingCartRef.current = true; // 로그인하면 바로 결제 페이지로
+      setView("auth");
+      return;
+    }
+    startCartCheckout();
+  };
+
+  // 상품 상세 페이지의 '바로 결제하기' → ProductCheckout
+  const buyFromDetail = (item, qty = 1) => {
+    checkoutBackRef.current = "detail";
+    openCheckout([{ ...item, qty }], false);
+  };
+
+  // 상품 클릭 → 결제가 아니라 '상품 상세 페이지'로 이동
+  const openDetail = (id, info = {}) => {
     const base = ALL_PRODUCTS.find((x) => x.id === id);
     const item = {
       id,
@@ -1111,10 +1044,26 @@ export default function App() {
       desc: info.desc ?? base?.desc,
     };
     if (!item.name || typeof item.price !== "number") return;
-    if (page !== "checkout") returnPageRef.current = page;
-    setBuyItem(item);
+    if (page !== "detail" && page !== "checkout") returnPageRef.current = page;
+    setDetailItem(item);
     setView(null);
-    setPage("checkout");
+    setPage("detail");
+  };
+
+  // 결제 완료 시 주문 저장 + (장바구니 결제였다면) 결제한 상품만 장바구니에서 제거
+  const handlePaid = (o) => {
+    try {
+      localStorage.setItem(
+        "cm_orders",
+        JSON.stringify([...load("cm_orders", []), o]),
+      );
+    } catch {
+      /* 저장 실패해도 결제 흐름은 계속 */
+    }
+    if (checkout?.fromCart) {
+      const paid = new Set(checkout.items.map((i) => i.id));
+      setCart((c) => c.filter((x) => !paid.has(x.id)));
+    }
   };
 
   const wishIds = wish.map((w) => w.id);
@@ -1290,7 +1239,7 @@ export default function App() {
                     onClick={() => {
                       setSearchOpen(false);
                       setSearchQuery("");
-                      buyNow(item.id);
+                      openDetail(item.id);
                     }}
                   >
                     <img src={item.img} alt={item.name} />
@@ -1311,7 +1260,7 @@ export default function App() {
           products={ALL_PRODUCTS}
           onAdd={add}
           onClose={closeShop}
-          onBuy={buyNow}
+          onBuy={openDetail}
           wishIds={wishIds}
           onToggleWish={toggleWish}
         />
@@ -1320,7 +1269,7 @@ export default function App() {
           products={TREES}
           onAdd={add}
           onClose={closeTree}
-          onBuy={buyNow}
+          onBuy={openDetail}
           wishIds={wishIds}
           onToggleWish={toggleWish}
         />
@@ -1329,27 +1278,30 @@ export default function App() {
           initialTheme={pajamaTheme}
           onAdd={add}
           onClose={() => scrollToSection("pajama")}
-          onBuy={buyNow}
+          onBuy={openDetail}
           wishIds={wishIds}
           onToggleWish={toggleWish}
         />
-      ) : page === "checkout" && buyItem ? (
+      ) : page === "detail" && detailItem ? (
+        <ProductDetail
+          item={detailItem}
+          products={ALL_PRODUCTS}
+          wished={wishIds.includes(detailItem.id)}
+          onBack={closeDetail}
+          onAddCart={add}
+          onBuyNow={buyFromDetail}
+          onToggleWish={toggleWish}
+          onSelectRelated={(id) => openDetail(id)}
+        />
+      ) : page === "checkout" && checkout ? (
         <ProductCheckout
-          item={buyItem}
+          key={checkout.key}
+          items={checkout.items}
           user={user}
           onClose={closeCheckout}
           onRequireLogin={() => setView("auth")}
-          onPaid={(o) => {
-            try {
-              localStorage.setItem(
-                "cm_orders",
-                JSON.stringify([...load("cm_orders", []), o]),
-              );
-            } catch {
-              /* 저장 실패해도 결제 흐름은 계속 */
-            }
-          }}
-          onContinue={closeCheckout}
+          onPaid={handlePaid}
+          onContinue={continueShopping}
           onHome={goHome}
         />
       ) : page === "mypage" ? (
@@ -1384,8 +1336,8 @@ export default function App() {
                       loading="lazy"
                       className="co-clickable"
                       tabIndex={0}
-                      onClick={() => buyNow(p.id)}
-                      onKeyDown={(e) => e.key === "Enter" && buyNow(p.id)}
+                      onClick={() => openDetail(p.id)}
+                      onKeyDown={(e) => e.key === "Enter" && openDetail(p.id)}
                     />
                     <button
                       type="button"
@@ -1463,9 +1415,9 @@ export default function App() {
                               loading="lazy"
                               className="co-clickable"
                               tabIndex={0}
-                              onClick={() => buyNow(t.id)}
+                              onClick={() => openDetail(t.id)}
                               onKeyDown={(e) =>
-                                e.key === "Enter" && buyNow(t.id)
+                                e.key === "Enter" && openDetail(t.id)
                               }
                             />
                           </figure>
@@ -1540,10 +1492,18 @@ export default function App() {
 
       {view === "auth" && (
         <Auth
-          onClose={() => setView(null)}
+          onClose={() => {
+            pendingCartRef.current = false;
+            setView(null);
+          }}
           onLogin={(u) => {
             setUser(u);
-            setView(page !== "checkout" && cart.length ? "checkout" : null);
+            if (pendingCartRef.current) {
+              pendingCartRef.current = false;
+              startCartCheckout();
+            } else {
+              setView(null);
+            }
           }}
         />
       )}
@@ -1640,45 +1600,6 @@ export default function App() {
             </button>
           </aside>
         </>
-      )}
-      {view === "checkout" && user && (
-        <Checkout
-          items={items}
-          total={total}
-          user={user}
-          onClose={() => setView("cart")}
-          onPaid={(o) => {
-            try {
-              localStorage.setItem(
-                "cm_orders",
-                JSON.stringify([...load("cm_orders", []), o]),
-              );
-            } catch {
-              /* 저장 실패 무시 */
-            }
-            setOrder(o);
-            setCart([]);
-            setView("done");
-          }}
-        />
-      )}
-      {view === "done" && order && (
-        <Modal title="" onClose={() => setView(null)}>
-          <div className="done">
-            <div className="done-icon">
-              <Gift size={28} />
-            </div>
-            <h2>결제가 완료됐어요!</h2>
-            <p>
-              주문번호 <b>{order.no}</b>
-              <br />
-              결제금액 {won(order.total)}
-            </p>
-            <button className="btn full" onClick={() => setView(null)}>
-              계속 쇼핑하기
-            </button>
-          </div>
-        </Modal>
       )}
     </>
   );

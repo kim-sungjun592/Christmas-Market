@@ -121,8 +121,16 @@ const openPostcode = (onDone) => {
   document.head.appendChild(s);
 };
 
+/* 단일 상품(item) 또는 장바구니 여러 상품(items)을 주문 줄(lines)로 통일 */
+const toLines = (items, item) =>
+  (items?.length ? items : item ? [item] : []).map((i) => ({
+    ...i,
+    qty: Math.min(MAX_QTY, Math.max(1, Number(i.qty) || 1)),
+  }));
+
 export default function ProductCheckout({
   item,
+  items,
   user,
   onClose,
   onRequireLogin,
@@ -131,8 +139,8 @@ export default function ProductCheckout({
   onHome,
   onMyPage,
 }) {
-  const [qty, setQty] = useState(1);
-  const [imgFailed, setImgFailed] = useState(false);
+  const [lines, setLines] = useState(() => toLines(items, item));
+  const [failedImgs, setFailedImgs] = useState({});
   const [tab, setTab] = useState("basic"); // basic | new | gift
   const [f, setF] = useState({
     name: user?.name ?? "",
@@ -157,11 +165,6 @@ export default function ProductCheckout({
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
   const timer = useRef(null);
-
-  useEffect(() => {
-    setQty(1);
-    setImgFailed(false);
-  }, [item.id, item.img]);
 
   // 기본 배송지 탭이면 저장된 기본 배송지를 채워줌 (없으면 이름만)
   useEffect(() => {
@@ -210,8 +213,12 @@ export default function ProductCheckout({
   useEffect(() => () => clearTimeout(timer.current), []);
 
   /* ───── 금액 계산 (입력할 때마다 실시간 반영) ───── */
-  const subtotal = item.price * qty;
-  const season = Math.floor(subtotal * SEASON_RATE);
+  const qty = lines.reduce((s, l) => s + l.qty, 0); // 총 수량
+  const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
+  const season = lines.reduce(
+    (s, l) => s + Math.floor(l.price * l.qty * SEASON_RATE),
+    0,
+  );
   const afterSeason = subtotal - season;
   const cp = COUPONS.find((c) => c.id === coupon) || COUPONS[2];
   const couponOff = Math.min(cp.calc(afterSeason), afterSeason);
@@ -236,7 +243,14 @@ export default function ProductCheckout({
     (k, fn = (v) => v) =>
     (e) =>
       setCard((p) => ({ ...p, [k]: fn(e.target.value) }));
-  const changeQty = (d) => setQty((q) => Math.min(MAX_QTY, Math.max(1, q + d)));
+  const changeQty = (id, d) =>
+    setLines((ls) =>
+      ls.map((l) =>
+        l.id === id
+          ? { ...l, qty: Math.min(MAX_QTY, Math.max(1, l.qty + d)) }
+          : l,
+      ),
+    );
 
   const methodGroup =
     method === "card" ? "card" : method === "bank" ? "bank" : "easy";
@@ -267,8 +281,18 @@ export default function ProductCheckout({
         no: "NM" + Date.now().toString().slice(-8),
         total: finalPay,
         qty,
-        name: item.name,
-        img: item.img,
+        name:
+          lines.length > 1
+            ? `${lines[0].name} 외 ${lines.length - 1}건`
+            : lines[0]?.name || "",
+        img: lines[0]?.img,
+        items: lines.map((l) => ({
+          id: l.id,
+          name: l.name,
+          price: l.price,
+          img: l.img,
+          qty: l.qty,
+        })),
         method: methodGroup,
         easy: methodGroup === "easy" ? method : undefined,
         wrap: pack === "signature",
@@ -337,7 +361,9 @@ export default function ProductCheckout({
               <div>
                 <span>주문상품</span>
                 <b>
-                  {done.name} × {done.qty}
+                  {done.items?.length > 1
+                    ? `${done.name} (총 ${done.qty}점)`
+                    : `${done.name} × ${done.qty}`}
                 </b>
               </div>
               <div>
@@ -601,53 +627,63 @@ export default function ProductCheckout({
                 </h2>
                 <em className="co-tag is-green">정품 · 안심 검수 완료</em>
               </header>
-              <div className="co-item">
-                <div className="co-item-img">
-                  {item.img && !imgFailed ? (
-                    <img
-                      src={item.img}
-                      alt={item.name}
-                      onError={() => setImgFailed(true)}
-                    />
-                  ) : (
-                    <Gift size={28} />
-                  )}
-                </div>
-                <div className="co-item-info">
-                  <p className="co-badges">
-                    {item.cat && <span className="b-gold">{item.cat}</span>}
-                    {SEASON_RATE > 0 && (
-                      <span className="b-red">
-                        {Math.round(SEASON_RATE * 100)}% SALE
-                      </span>
-                    )}
-                  </p>
-                  <h3>{item.name}</h3>
-                  {item.desc && <p className="co-item-desc">{item.desc}</p>}
-                  <div className="co-qty" aria-label="수량">
-                    <button
-                      type="button"
-                      onClick={() => changeQty(-1)}
-                      disabled={qty <= 1}
-                      aria-label="수량 줄이기"
-                    >
-                      <Minus size={14} />
-                    </button>
-                    <span>{qty}</span>
-                    <button
-                      type="button"
-                      onClick={() => changeQty(1)}
-                      disabled={qty >= MAX_QTY}
-                      aria-label="수량 늘리기"
-                    >
-                      <Plus size={14} />
-                    </button>
-                  </div>
-                </div>
-                <div className="co-item-price">
-                  {season > 0 && <del>{won(subtotal)}</del>}
-                  <strong>{won(afterSeason)}</strong>
-                </div>
+              <div style={{ display: "grid", gap: 10 }}>
+                {lines.map((l) => {
+                  const lineSub = l.price * l.qty;
+                  const lineSeason = Math.floor(lineSub * SEASON_RATE);
+                  return (
+                    <div className="co-item" key={l.id}>
+                      <div className="co-item-img">
+                        {l.img && !failedImgs[l.id] ? (
+                          <img
+                            src={l.img}
+                            alt={l.name}
+                            onError={() =>
+                              setFailedImgs((p) => ({ ...p, [l.id]: true }))
+                            }
+                          />
+                        ) : (
+                          <Gift size={28} />
+                        )}
+                      </div>
+                      <div className="co-item-info">
+                        <p className="co-badges">
+                          {l.cat && <span className="b-gold">{l.cat}</span>}
+                          {SEASON_RATE > 0 && (
+                            <span className="b-red">
+                              {Math.round(SEASON_RATE * 100)}% SALE
+                            </span>
+                          )}
+                        </p>
+                        <h3>{l.name}</h3>
+                        {l.desc && <p className="co-item-desc">{l.desc}</p>}
+                        <div className="co-qty" aria-label="수량">
+                          <button
+                            type="button"
+                            onClick={() => changeQty(l.id, -1)}
+                            disabled={l.qty <= 1}
+                            aria-label="수량 줄이기"
+                          >
+                            <Minus size={14} />
+                          </button>
+                          <span>{l.qty}</span>
+                          <button
+                            type="button"
+                            onClick={() => changeQty(l.id, 1)}
+                            disabled={l.qty >= MAX_QTY}
+                            aria-label="수량 늘리기"
+                          >
+                            <Plus size={14} />
+                          </button>
+                        </div>
+                      </div>
+                      <div className="co-item-price">
+                        {lineSeason > 0 && <del>{won(lineSub)}</del>}
+                        <strong>{won(lineSub - lineSeason)}</strong>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
               <div className="co-free-gift">
                 <span className="co-free-ico">
@@ -990,9 +1026,6 @@ export default function ProductCheckout({
                 이브 전 도착)
               </p>
               <div className="co-trust">
-                <span>
-                  <ShieldCheck size={13} /> TLS 1.3 암호화 보호
-                </span>
                 <span>
                   <RotateCcw size={13} /> 7일 이내 안심 반품
                 </span>
