@@ -73,6 +73,9 @@ public class AuthService {
     @Transactional
     public void changePassword(Long id, ChangePasswordRequest r) {
         User u = get(id);
+        if (u.getKakaoId() != null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "카카오 계정은 비밀번호가 없어요. 카카오 로그인으로 이용해주세요.");
+        }
         if (!encoder.matches(r.current(), u.getPasswordHash())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "현재 비밀번호가 올바르지 않아요.");
         }

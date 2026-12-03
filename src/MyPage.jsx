@@ -33,6 +33,8 @@ import {
   Gift,
 } from "lucide-react";
 import "./MyPage.css";
+import * as authApi from "./api/auth";
+import { saveUserData } from "./api/userData";
 
 /* ───────── 공통 유틸 ───────── */
 const STEP_MS = 12000; // 데모: 12초마다 배송 단계 1칸 진행 (실제 서비스면 서버 값으로 교체)
@@ -51,13 +53,8 @@ const load = (k, d) => {
     return d;
   }
 };
-const save = (k, v) => {
-  try {
-    localStorage.setItem(k, JSON.stringify(v));
-  } catch {
-    /* 저장 실패 무시 */
-  }
-};
+// 저장 → localStorage + 서버(계정별 DB)
+const save = (k, v) => saveUserData(k, v);
 const pad = (n) => String(n).padStart(2, "0");
 const fmtDate = (ms) => {
   if (!ms) return "-";
@@ -496,18 +493,20 @@ export default function MyPage({
     flash("문의가 접수되었어요.");
   };
 
-  const saveProfile = (e) => {
+  const saveProfile = async (e) => {
     e.preventDefault();
     const name = profileForm.name.trim();
     if (!name) return flash("이름을 입력해주세요.");
-    onUpdateUser?.({ ...user, name, phone: profileForm.phone });
-    save(
-      "cm_users",
-      load("cm_users", []).map((u) =>
-        u.email === user.email ? { ...u, name, phone: profileForm.phone } : u,
-      ),
-    );
-    flash("회원 정보가 저장되었어요.");
+    try {
+      const u = await authApi.updateProfile({
+        name,
+        phone: profileForm.phone,
+      });
+      onUpdateUser?.({ ...user, ...u });
+      flash("회원 정보가 저장되었어요.");
+    } catch (err) {
+      flash(err.message || "저장에 실패했어요.");
+    }
   };
   const saveRefund = (e) => {
     e.preventDefault();
@@ -518,21 +517,18 @@ export default function MyPage({
     save("cm_refund", refundForm);
     flash("환불 계좌가 등록되었어요.");
   };
-  const savePw = (e) => {
+  const savePw = async (e) => {
     e.preventDefault();
-    const users = load("cm_users", []);
-    const me = users.find((u) => u.email === user.email);
-    if (!me || me.pw !== pw.cur)
-      return flash("현재 비밀번호가 올바르지 않아요.");
+    if (!pw.cur) return flash("현재 비밀번호를 입력해주세요.");
     if (pw.next.length < 6) return flash("새 비밀번호는 6자 이상이어야 해요.");
     if (pw.next !== pw.cfm) return flash("새 비밀번호가 서로 달라요.");
-    save(
-      "cm_users",
-      users.map((u) => (u.email === user.email ? { ...u, pw: pw.next } : u)),
-    );
-    onUpdateUser?.({ ...user, pw: pw.next });
-    setPw({ cur: "", next: "", cfm: "" });
-    flash("비밀번호가 변경되었어요.");
+    try {
+      await authApi.changePassword({ current: pw.cur, next: pw.next });
+      setPw({ cur: "", next: "", cfm: "" });
+      flash("비밀번호가 변경되었어요.");
+    } catch (err) {
+      flash(err.message || "비밀번호 변경에 실패했어요.");
+    }
   };
 
   /* ───── 렌더 조각 ───── */
@@ -1630,7 +1626,14 @@ export default function MyPage({
               </label>
               <label>
                 이메일
-                <input value={user.email} disabled />
+                <input
+                  value={
+                    user.provider === "kakao"
+                      ? "카카오 계정으로 가입"
+                      : user.email
+                  }
+                  disabled
+                />
               </label>
               <label>
                 연락처
@@ -1724,33 +1727,40 @@ export default function MyPage({
         return (
           <section className="mp-card">
             <Head title="비밀번호 변경" />
-            <form className="mp-form is-narrow" onSubmit={savePw}>
-              <label>
-                현재 비밀번호
-                <input
-                  type="password"
-                  value={pw.cur}
-                  onChange={(e) => setPw({ ...pw, cur: e.target.value })}
-                />
-              </label>
-              <label>
-                새 비밀번호 (6자 이상)
-                <input
-                  type="password"
-                  value={pw.next}
-                  onChange={(e) => setPw({ ...pw, next: e.target.value })}
-                />
-              </label>
-              <label>
-                새 비밀번호 확인
-                <input
-                  type="password"
-                  value={pw.cfm}
-                  onChange={(e) => setPw({ ...pw, cfm: e.target.value })}
-                />
-              </label>
-              <button className="mp-btn is-dark">비밀번호 변경</button>
-            </form>
+            {user.provider === "kakao" ? (
+              <Empty>
+                카카오 계정으로 가입하셨어요. 별도 비밀번호 없이 카카오
+                로그인으로 이용할 수 있어요.
+              </Empty>
+            ) : (
+              <form className="mp-form is-narrow" onSubmit={savePw}>
+                <label>
+                  현재 비밀번호
+                  <input
+                    type="password"
+                    value={pw.cur}
+                    onChange={(e) => setPw({ ...pw, cur: e.target.value })}
+                  />
+                </label>
+                <label>
+                  새 비밀번호 (6자 이상)
+                  <input
+                    type="password"
+                    value={pw.next}
+                    onChange={(e) => setPw({ ...pw, next: e.target.value })}
+                  />
+                </label>
+                <label>
+                  새 비밀번호 확인
+                  <input
+                    type="password"
+                    value={pw.cfm}
+                    onChange={(e) => setPw({ ...pw, cfm: e.target.value })}
+                  />
+                </label>
+                <button className="mp-btn is-dark">비밀번호 변경</button>
+              </form>
+            )}
           </section>
         );
       default:

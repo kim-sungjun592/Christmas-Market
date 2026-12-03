@@ -30,6 +30,10 @@ public class User {
     @Column(length = 20)
     private String phone;
 
+    /** 카카오 회원번호 (카카오로 가입/로그인한 계정만 값이 있음) */
+    @Column(name = "kakao_id", unique = true)
+    private Long kakaoId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -42,5 +46,7 @@ public class User {
     public void setName(String name) { this.name = name; }
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+    public Long getKakaoId() { return kakaoId; }
+    public void setKakaoId(Long kakaoId) { this.kakaoId = kakaoId; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

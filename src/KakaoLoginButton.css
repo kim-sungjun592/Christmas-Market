@@ -1,0 +1,39 @@
+.kakao-btn {
+  width: 100%;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: #fee500;
+  color: rgba(0, 0, 0, 0.85);
+  font:
+    600 15px "Noto Sans KR",
+    sans-serif;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.kakao-btn:hover {
+  background: #f5dc00;
+}
+.kakao-btn:focus-visible {
+  outline: 2px solid #191919;
+  outline-offset: 2px;
+}
+.kakao-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 4px;
+  color: #9a968b;
+  font-size: 12px;
+}
+.kakao-or::before,
+.kakao-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e6e1d7;
+}

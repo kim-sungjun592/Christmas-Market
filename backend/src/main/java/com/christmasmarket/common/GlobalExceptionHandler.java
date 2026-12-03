@@ -34,10 +34,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(Map.of("message", "요청 형식이 올바르지 않아요."));
     }
 
-    /** 동시에 같은 이메일로 가입했을 때 (DB unique 제약) */
+    /** 동시 요청으로 DB unique 제약이 부딪혔을 때 (같은 이메일 동시 가입 등) */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, String>> handleConflict(DataIntegrityViolationException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of("message", "이미 가입된 이메일이에요. 로그인해 주세요."));
+                .body(Map.of("message", "요청이 겹쳤어요. 잠시 후 다시 시도해주세요."));
     }
 }

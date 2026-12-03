@@ -21,7 +21,16 @@ import Tree from "./Tree";
 import Pajama from "./Pajama";
 import ProductCheckout from "./ProductCheckout";
 import ProductDetail from "./ProductDetail";
+import KakaoLoginButton from "./KakaoLoginButton";
 import MyPage from "./MyPage";
+import * as authApi from "./api/auth";
+import {
+  clearUserData,
+  flushUserData,
+  hydrateUserData,
+  saveUserData,
+  setSyncEnabled,
+} from "./api/userData";
 
 // ★ 첨부하신 이미지를 public/chalet-hero.jpg 로 저장해 주세요.
 const CHALET_HERO_IMG = "/hero2.png";
@@ -538,33 +547,59 @@ function Modal({ title, onClose, children }) {
   );
 }
 
-function Auth({ onClose, onLogin }) {
+// 카카오 로그인에서 돌아왔을 때 로그인 창에 보여줄 안내
+const KAKAO_ERRORS = {
+  cancelled: "카카오 로그인이 취소됐어요.",
+  not_configured:
+    "카카오 로그인이 아직 설정되지 않았어요. 백엔드의 카카오 키 설정을 확인해주세요.",
+  state: "로그인 요청이 만료됐어요. 다시 시도해주세요.",
+  failed: "카카오 로그인에 실패했어요. 잠시 후 다시 시도해주세요.",
+};
+
+function Auth({ onClose, onLogin, onKakao, notice }) {
   const [mode, setMode] = useState("login");
   const [f, setF] = useState({ name: "", email: "", pw: "" });
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState(notice || "");
+  const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
+    if (busy) return;
     setErr("");
-    const users = load("cm_users", []);
-    if (!/\S+@\S+\.\S+/.test(f.email))
+    const email = f.email.trim().toLowerCase();
+    if (!/\S+@\S+\.\S+/.test(email))
       return setErr("이메일 형식을 확인해주세요.");
     if (f.pw.length < 6) return setErr("비밀번호는 6자 이상이어야 해요.");
-    if (mode === "signup") {
-      if (!f.name.trim()) return setErr("이름을 입력해주세요.");
-      if (users.some((u) => u.email === f.email))
-        return setErr("이미 가입된 이메일이에요.");
-      const u = { name: f.name, email: f.email, pw: f.pw };
-      localStorage.setItem("cm_users", JSON.stringify([...users, u]));
-      onLogin(u);
-    } else {
-      const u = users.find((u) => u.email === f.email && u.pw === f.pw);
-      if (!u) return setErr("이메일 또는 비밀번호가 올바르지 않아요.");
-      onLogin(u);
+    if (mode === "signup" && !f.name.trim())
+      return setErr("이름을 입력해주세요.");
+    setBusy(true);
+    try {
+      // 비밀번호는 서버(Spring Boot)에서 BCrypt 해시로 저장됨
+      const u =
+        mode === "signup"
+          ? await authApi.signup({
+              name: f.name.trim(),
+              email,
+              password: f.pw,
+            })
+          : await authApi.login({ email, password: f.pw });
+      await onLogin(u);
+    } catch (e2) {
+      setErr(e2.message);
+      setBusy(false);
     }
   };
   return (
     <Modal title={mode === "login" ? "로그인" : "회원가입"} onClose={onClose}>
+      <KakaoLoginButton
+        label={
+          mode === "login" ? "카카오로 시작하기" : "카카오로 3초 만에 가입하기"
+        }
+        onClick={onKakao}
+      />
+      <p className="kakao-or">
+        <span>또는 이메일로 {mode === "login" ? "로그인" : "가입"}</span>
+      </p>
       <form onSubmit={submit}>
         {mode === "signup" && (
           <label className="field">
@@ -581,8 +616,8 @@ function Auth({ onClose, onLogin }) {
           <input type="password" value={f.pw} onChange={set("pw")} />
         </label>
         {err && <p className="err">{err}</p>}
-        <button className="btn full">
-          {mode === "login" ? "로그인" : "가입하기"}
+        <button className="btn full" disabled={busy}>
+          {busy ? "처리 중…" : mode === "login" ? "로그인" : "가입하기"}
         </button>
       </form>
       <button
@@ -939,10 +974,7 @@ export default function App() {
     if (page !== "pajama") setPajamaTheme(null);
   }, [page]);
 
-  useEffect(
-    () => localStorage.setItem("cm_wish", JSON.stringify(wish)),
-    [wish],
-  );
+  useEffect(() => saveUserData("cm_wish", wish), [wish]);
   const toggleWish = (id, info) => {
     const exists = wish.some((x) => x.id === id);
     setWish((w) =>
@@ -956,14 +988,58 @@ export default function App() {
     );
   };
 
-  useEffect(
-    () => localStorage.setItem("cm_cart", JSON.stringify(cart)),
-    [cart],
-  );
+  useEffect(() => saveUserData("cm_cart", cart), [cart]);
   useEffect(
     () => localStorage.setItem("cm_user", JSON.stringify(user)),
     [user],
   );
+  // 새로고침/재접속 시 서버 세션으로 로그인 상태를 확인 (만료됐으면 로그아웃 처리)
+  const [authNotice, setAuthNotice] = useState("");
+  useEffect(() => {
+    localStorage.removeItem("cm_users"); // 예전 방식(평문 비밀번호) 계정 목록 삭제
+
+    // 카카오 로그인에서 돌아온 경우 (?kakao=success | ?kakao=error&reason=...)
+    const params = new URLSearchParams(window.location.search);
+    const kakao = params.get("kakao");
+    if (kakao) {
+      window.history.replaceState(
+        {},
+        "",
+        window.location.pathname + window.location.hash,
+      );
+      if (kakao === "error") {
+        sessionStorage.removeItem("cm_after_kakao");
+        setAuthNotice(
+          KAKAO_ERRORS[params.get("reason")] || KAKAO_ERRORS.failed,
+        );
+        setView("auth");
+      }
+    }
+
+    const hadUser = !!load("cm_user", null);
+    authApi
+      .me()
+      .then(async (u) => {
+        await startSession(u);
+        // 장바구니 결제하려다 카카오 로그인한 경우 → 결제 페이지로 이어가기
+        if (
+          kakao === "success" &&
+          sessionStorage.getItem("cm_after_kakao") === "cart"
+        ) {
+          sessionStorage.removeItem("cm_after_kakao");
+          setCartCheckoutReq((n) => n + 1);
+        }
+      })
+      .catch((e) => {
+        // 로그인했던 브라우저인데 세션이 만료됐으면 게스트 상태로. 서버가 꺼져 있을 땐 그대로 유지
+        if (e.status === 401 && hadUser) resetToGuest();
+      });
+  }, []);
+  // 로그인 후 장바구니 결제로 이어가기 (불러온 장바구니가 반영된 다음에 실행)
+  const [cartCheckoutReq, setCartCheckoutReq] = useState(0);
+  useEffect(() => {
+    if (cartCheckoutReq) startCartCheckout();
+  }, [cartCheckoutReq]);
 
   const items = cart
     .map((c) => ({
@@ -1045,6 +1121,15 @@ export default function App() {
     };
     if (!item.name || typeof item.price !== "number") return;
     if (page !== "detail" && page !== "checkout") returnPageRef.current = page;
+    // 마이페이지 '최근 본 상품'에 기록 (최대 20개)
+    const prev = load("cm_recent", []);
+    saveUserData(
+      "cm_recent",
+      [
+        { ...item },
+        ...(Array.isArray(prev) ? prev : []).filter((r) => r.id !== item.id),
+      ].slice(0, 20),
+    );
     setDetailItem(item);
     setView(null);
     setPage("detail");
@@ -1052,14 +1137,7 @@ export default function App() {
 
   // 결제 완료 시 주문 저장 + (장바구니 결제였다면) 결제한 상품만 장바구니에서 제거
   const handlePaid = (o) => {
-    try {
-      localStorage.setItem(
-        "cm_orders",
-        JSON.stringify([...load("cm_orders", []), o]),
-      );
-    } catch {
-      /* 저장 실패해도 결제 흐름은 계속 */
-    }
+    saveUserData("cm_orders", [...load("cm_orders", []), o]); // 서버에도 저장
     if (checkout?.fromCart) {
       const paid = new Set(checkout.items.map((i) => i.id));
       setCart((c) => c.filter((x) => !paid.has(x.id)));
@@ -1067,6 +1145,33 @@ export default function App() {
   };
 
   const wishIds = wish.map((w) => w.id);
+
+  // 로그인: 서버에 저장된 내 찜/장바구니/주문 등을 불러와서 화면에 반영
+  const startSession = async (u) => {
+    setSyncEnabled(true);
+    try {
+      await hydrateUserData(u.id);
+    } catch {
+      /* 서버 오류여도 로그인 자체는 유지 */
+    }
+    setWish(load("cm_wish", []));
+    setCart(load("cm_cart", []));
+    setUser(u);
+  };
+  // 로그아웃/세션 만료: 이 브라우저의 내 데이터는 지움 (서버에는 그대로 남아 있음)
+  const resetToGuest = () => {
+    setSyncEnabled(false);
+    clearUserData();
+    setWish([]);
+    setCart([]);
+    setUser(null);
+  };
+  const logout = async () => {
+    await flushUserData(); // 마지막 변경까지 서버에 저장한 뒤
+    authApi.logout().catch(() => {}); // 서버 세션 종료
+    resetToGuest();
+    if (page === "mypage") setPage("main");
+  };
 
   const goHome = () => {
     setPage("main");
@@ -1191,10 +1296,7 @@ export default function App() {
             <button
               type="button"
               className="icon-btn"
-              onClick={() => {
-                setUser(null);
-                if (page === "mypage") setPage("main");
-              }}
+              onClick={logout}
               aria-label="로그아웃"
               title="로그아웃"
             >
@@ -1310,10 +1412,7 @@ export default function App() {
           wishCount={wish.length}
           cartCount={count}
           onUpdateUser={setUser}
-          onLogout={() => {
-            setUser(null);
-            setPage("main");
-          }}
+          onLogout={logout}
           onOpenView={setView}
           onClose={goHome}
         />
@@ -1492,15 +1591,23 @@ export default function App() {
 
       {view === "auth" && (
         <Auth
+          notice={authNotice}
+          onKakao={() => {
+            // 카카오 화면으로 나갔다 오면 화면이 새로 로드되므로, 장바구니 결제 의도를 기억해둠
+            if (pendingCartRef.current)
+              sessionStorage.setItem("cm_after_kakao", "cart");
+          }}
           onClose={() => {
             pendingCartRef.current = false;
+            setAuthNotice("");
             setView(null);
           }}
-          onLogin={(u) => {
-            setUser(u);
+          onLogin={async (u) => {
+            setAuthNotice("");
+            await startSession(u);
             if (pendingCartRef.current) {
               pendingCartRef.current = false;
-              startCartCheckout();
+              setCartCheckoutReq((n) => n + 1);
             } else {
               setView(null);
             }

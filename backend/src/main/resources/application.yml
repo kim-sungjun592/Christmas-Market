@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: ${PORT:8080}   # 배포 서버가 PORT 를 정해주면 그걸 사용
   servlet:
     session:
       timeout: 30d          # 로그인 유지 기간
@@ -10,6 +10,9 @@ server:
         max-age: 30d        # 브라우저를 껐다 켜도 쿠키 유지
 
 spring:
+  config:
+    # 카카오 키는 이 파일에 적어요 (git 에 올리지 않는 파일, 아래 kakao-local.yml.example 참고)
+    import: optional:classpath:kakao-local.yml
   datasource:
     # 개발용: 프로젝트 폴더의 ./data 에 DB 파일 생성 (껐다 켜도 회원정보 유지)
     url: jdbc:h2:file:./data/christmas-market;AUTO_SERVER=TRUE
@@ -19,6 +22,18 @@ spring:
     hibernate:
       ddl-auto: update      # 개발용. 운영에서는 Flyway 등 마이그레이션 사용 권장
     open-in-view: false
+
+# ── 카카오 로그인 ──
+# REST API 키/시크릿은 kakao-local.yml 또는 환경변수(KAKAO_CLIENT_ID, KAKAO_CLIENT_SECRET)로 넣어요.
+kakao:
+  client-id: ${KAKAO_CLIENT_ID:}
+  client-secret: ${KAKAO_CLIENT_SECRET:}
+  # 카카오 개발자 콘솔의 Redirect URI 에 이 값과 똑같이 등록해야 해요.
+  # (프론트 주소로 받으면 로그인 쿠키가 프론트 주소에 저장돼서 Vite 프록시 환경에서 편해요)
+  redirect-uri: ${KAKAO_REDIRECT_URI:http://localhost:5173/api/auth/kakao/callback}
+
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
 
 # ── MySQL을 쓰려면 위 datasource 대신 아래 사용 (build.gradle 의 mysql 줄도 주석 해제) ──
 # spring:

@@ -24,11 +24,18 @@ dependencies {
     // BCrypt 해시만 쓰려고 crypto 모듈만 추가 (Spring Security 전체 필터는 안 씀)
     implementation 'org.springframework.security:spring-security-crypto'
 
-    // 개발용 DB: 파일 H2 (설치 불필요). MySQL로 바꾸려면 아래 줄 주석 해제 + application.yml 수정
+    // 로컬 개발용 DB: 파일 H2 (설치 불필요)
     runtimeOnly 'com.h2database:h2'
-    // runtimeOnly 'com.mysql:mysql-connector-j'
+    // 배포용 DB 드라이버: 환경변수 SPRING_DATASOURCE_URL 로 MySQL / PostgreSQL 중 골라 쓰면 돼요
+    runtimeOnly 'com.mysql:mysql-connector-j'
+    runtimeOnly 'org.postgresql:postgresql'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+// 실행 가능한 jar 하나만 만들도록 (Docker 빌드에서 사용)
+tasks.named('jar') {
+    enabled = false
 }
 
 tasks.named('test') {

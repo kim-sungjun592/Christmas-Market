@@ -43,9 +43,11 @@ public final class AuthDtos {
             @Size(min = 6, max = 64, message = "새 비밀번호는 6자 이상 64자 이하여야 해요.")
             String next) {}
 
-    public record UserResponse(Long id, String name, String email, String phone) {
+    /** provider: "kakao"(카카오로 가입) 또는 "local"(이메일로 가입) */
+    public record UserResponse(Long id, String name, String email, String phone, String provider) {
         public static UserResponse from(User u) {
-            return new UserResponse(u.getId(), u.getName(), u.getEmail(), u.getPhone());
+            return new UserResponse(u.getId(), u.getName(), u.getEmail(), u.getPhone(),
+                    u.getKakaoId() != null ? "kakao" : "local");
         }
     }
 }
