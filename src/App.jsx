@@ -22,6 +22,7 @@ import Pajama from "./Pajama";
 import ProductCheckout from "./ProductCheckout";
 import ProductDetail from "./ProductDetail";
 import KakaoLoginButton from "./KakaoLoginButton";
+import { processPaymentReturn } from "./api/paymentReturn";
 import MyPage from "./MyPage";
 import * as authApi from "./api/auth";
 import {
@@ -995,6 +996,44 @@ export default function App() {
   );
   // 새로고침/재접속 시 서버 세션으로 로그인 상태를 확인 (만료됐으면 로그아웃 처리)
   const [authNotice, setAuthNotice] = useState("");
+  const [payNotice, setPayNotice] = useState(null); // 결제 결과 안내 { title, message }
+  const [payChecking, setPayChecking] = useState(false);
+
+  // 토스페이먼츠/카카오페이 결제창에서 /payment/... 로 돌아왔을 때: 서버 승인 → 주문 완료 화면
+  const handlePaymentReturn = async () => {
+    if (!window.location.pathname.startsWith("/payment/")) return;
+    setPayChecking(true);
+    const result = await processPaymentReturn(window.location);
+    window.history.replaceState(null, "", "/");
+    setPayChecking(false);
+    if (!result) return;
+    if (result.status === "paid") {
+      if (result.order) {
+        const p = result.pending || {};
+        handlePaid(result.order, {
+          fromCart: p.fromCart,
+          items: p.items || [],
+        });
+        checkoutBackRef.current = "main";
+        returnPageRef.current = "main";
+        setCheckout({
+          key: Date.now(),
+          items: p.items || [],
+          fromCart: !!p.fromCart,
+          doneOrder: result.order,
+        });
+        setPage("checkout");
+      } else {
+        setPayNotice({
+          title: "결제 완료",
+          message:
+            "결제가 정상적으로 승인됐어요. 주문 정보는 마이페이지 주문 내역에서 확인해주세요.",
+        });
+      }
+    } else {
+      setPayNotice({ title: "결제 안내", message: result.message });
+    }
+  };
   useEffect(() => {
     localStorage.removeItem("cm_users"); // 예전 방식(평문 비밀번호) 계정 목록 삭제
 
@@ -1029,10 +1068,19 @@ export default function App() {
           sessionStorage.removeItem("cm_after_kakao");
           setCartCheckoutReq((n) => n + 1);
         }
+        await handlePaymentReturn(); // 결제창에서 돌아온 경우 승인 처리
       })
       .catch((e) => {
         // 로그인했던 브라우저인데 세션이 만료됐으면 게스트 상태로. 서버가 꺼져 있을 땐 그대로 유지
         if (e.status === 401 && hadUser) resetToGuest();
+        if (window.location.pathname.startsWith("/payment/")) {
+          window.history.replaceState(null, "", "/");
+          setPayNotice({
+            title: "결제 안내",
+            message:
+              "로그인 정보를 확인하지 못했어요. 로그인한 뒤 마이페이지 주문 내역에서 결제 결과를 확인해주세요.",
+          });
+        }
       });
   }, []);
   // 로그인 후 장바구니 결제로 이어가기 (불러온 장바구니가 반영된 다음에 실행)
@@ -1136,10 +1184,10 @@ export default function App() {
   };
 
   // 결제 완료 시 주문 저장 + (장바구니 결제였다면) 결제한 상품만 장바구니에서 제거
-  const handlePaid = (o) => {
+  const handlePaid = (o, ctx = checkout) => {
     saveUserData("cm_orders", [...load("cm_orders", []), o]); // 서버에도 저장
-    if (checkout?.fromCart) {
-      const paid = new Set(checkout.items.map((i) => i.id));
+    if (ctx?.fromCart) {
+      const paid = new Set((ctx.items || []).map((i) => i.id));
       setCart((c) => c.filter((x) => !paid.has(x.id)));
     }
   };
@@ -1399,6 +1447,8 @@ export default function App() {
         <ProductCheckout
           key={checkout.key}
           items={checkout.items}
+          fromCart={checkout.fromCart}
+          doneOrder={checkout.doneOrder}
           user={user}
           onClose={closeCheckout}
           onRequireLogin={() => setView("auth")}
@@ -1589,6 +1639,23 @@ export default function App() {
         </div>
       )}
 
+      {payChecking && (
+        <Modal title="결제를 확인하고 있어요" onClose={() => {}}>
+          <p style={{ margin: "8px 0 0", color: "#6c685f" }}>
+            잠시만 기다려주세요…
+          </p>
+        </Modal>
+      )}
+      {payNotice && (
+        <Modal title={payNotice.title} onClose={() => setPayNotice(null)}>
+          <p style={{ margin: "8px 0 18px", lineHeight: 1.6 }}>
+            {payNotice.message}
+          </p>
+          <button className="btn full" onClick={() => setPayNotice(null)}>
+            확인
+          </button>
+        </Modal>
+      )}
       {view === "auth" && (
         <Auth
           notice={authNotice}

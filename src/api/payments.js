@@ -1,0 +1,146 @@
+/* 실제 결제 연동 (토스페이먼츠 + 카카오페이)
+   - 결제 요청 전: 서버에 주문/금액 저장 → 결제사 결제창 → 돌아오면 서버가 금액을 검증하고 승인
+   - 시크릿 키는 서버에만 있고, 여기에는 공개해도 되는 '클라이언트 키'만 써요. */
+import { request } from "./auth";
+
+const env = import.meta.env || {};
+
+/** real 이면 실제 결제 연동, 아니면(기본) 모의 결제창 */
+export const PAYMENT_REAL = env.VITE_PAYMENT_MODE === "real";
+const TOSS_CLIENT_KEY = env.VITE_TOSS_CLIENT_KEY || "";
+/** 실제 연동 대신 모의 결제창을 쓸 결제수단 (기본: 네이버페이는 계약 없이는 테스트가 어려워서 모의) */
+const MOCK_PROVIDERS = (env.VITE_MOCK_PROVIDERS ?? "naver")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+/** method: kakao | naver | toss | card */
+export const isMockProvider = (method) =>
+  !PAYMENT_REAL || MOCK_PROVIDERS.includes(method);
+/** 테스트 키로 연동 중인지 (실제 돈이 빠져나가지 않음) */
+export const TEST_MODE =
+  TOSS_CLIENT_KEY.startsWith("test_") || !TOSS_CLIENT_KEY;
+
+export const isMobile = () =>
+  /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+
+/* ───────── 서버 API ───────── */
+export const createOrder = (body) =>
+  request("/payments/orders", { method: "POST", body });
+export const confirmToss = (body) =>
+  request("/payments/toss/confirm", { method: "POST", body });
+export const readyKakao = (orderId, mobile) =>
+  request("/payments/kakao/ready", {
+    method: "POST",
+    body: { orderId, mobile },
+  });
+export const approveKakao = (orderId, pgToken) =>
+  request("/payments/kakao/approve", {
+    method: "POST",
+    body: { orderId: orderId || "", pgToken },
+  });
+
+/* ───────── 결제창에서 돌아올 때를 위한 임시 저장 ─────────
+   결제사 화면으로 나갔다 오면 페이지가 새로 로드돼서, 주문 정보를 잠깐 저장해둬요. */
+const PENDING_KEY = "cm_pending_pay";
+export function savePending(data) {
+  try {
+    localStorage.setItem(PENDING_KEY, JSON.stringify(data));
+  } catch {
+    /* 저장 실패 시 결제 후 주문 상세만 못 보여줄 뿐, 결제 자체는 서버에 기록돼요 */
+  }
+}
+export function loadPending() {
+  try {
+    return JSON.parse(localStorage.getItem(PENDING_KEY));
+  } catch {
+    return null;
+  }
+}
+export function clearPending() {
+  localStorage.removeItem(PENDING_KEY);
+}
+
+/* ───────── 토스페이먼츠 SDK ───────── */
+let sdkPromise = null;
+function loadTossSdk() {
+  if (window.TossPayments) return Promise.resolve(window.TossPayments);
+  if (!sdkPromise) {
+    sdkPromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://js.tosspayments.com/v2/standard";
+      s.async = true;
+      s.onload = () =>
+        window.TossPayments
+          ? resolve(window.TossPayments)
+          : reject(new Error("토스페이먼츠 SDK를 불러오지 못했어요."));
+      s.onerror = () => {
+        sdkPromise = null;
+        reject(
+          new Error(
+            "토스페이먼츠 SDK를 불러오지 못했어요. 네트워크를 확인해주세요.",
+          ),
+        );
+      };
+      document.head.appendChild(s);
+    });
+  }
+  return sdkPromise;
+}
+
+/** 구매자 식별용 키: 추측할 수 없는 값(UUID)이어야 해서 브라우저마다 랜덤으로 만들어 저장 */
+function customerKey() {
+  const K = "cm_toss_ck";
+  let k = localStorage.getItem(K);
+  if (!k) {
+    k =
+      globalThis.crypto?.randomUUID?.() ??
+      Array.from({ length: 32 }, () =>
+        Math.floor(Math.random() * 36).toString(36),
+      ).join("");
+    localStorage.setItem(K, k);
+  }
+  return k;
+}
+
+/** 토스페이먼츠 결제창 열기. easyPay 가 있으면 해당 간편결제 앱을 바로 열어요 ("토스페이" | "네이버페이") */
+export async function requestToss({
+  orderId,
+  orderName,
+  amount,
+  easyPay,
+  customerName,
+  customerEmail,
+}) {
+  if (!TOSS_CLIENT_KEY) {
+    throw new Error(
+      "토스페이먼츠 클라이언트 키(VITE_TOSS_CLIENT_KEY)가 설정되지 않았어요.",
+    );
+  }
+  const TossPayments = await loadTossSdk();
+  const payment = TossPayments(TOSS_CLIENT_KEY).payment({
+    customerKey: customerKey(),
+  });
+  const params = {
+    method: "CARD",
+    amount: { currency: "KRW", value: amount },
+    orderId,
+    orderName,
+    successUrl: `${window.location.origin}/payment/toss/success`,
+    failUrl: `${window.location.origin}/payment/toss/fail`,
+    card: easyPay ? { flowMode: "DIRECT", easyPay } : { flowMode: "DEFAULT" },
+  };
+  if (customerName) params.customerName = customerName;
+  // 카카오 로그인 계정의 내부용 이메일(@kakao.local)은 결제사에 보내지 않아요
+  if (customerEmail && !customerEmail.endsWith("@kakao.local")) {
+    params.customerEmail = customerEmail;
+  }
+  await payment.requestPayment(params);
+}
+
+/** 사용자에게 보여줄 에러 문구 */
+export function friendlyError(e) {
+  if (e?.code === "USER_CANCEL" || e?.code === "PAY_PROCESS_CANCELED") {
+    return "결제를 취소했어요.";
+  }
+  return e?.message || "결제를 시작하지 못했어요. 잠시 후 다시 시도해주세요.";
+}

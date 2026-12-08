@@ -3,6 +3,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://christmas-market-ifnn.onrender.com/api/:path*"
+    },
+    {
+      "source": "/payment/:path*",
+      "destination": "/index.html"
     }
   ]
 }

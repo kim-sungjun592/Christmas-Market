@@ -4,7 +4,6 @@ import {
   Clock,
   CreditCard,
   Gift,
-  Landmark,
   Leaf,
   Lock,
   MessageCircle,
@@ -20,6 +19,8 @@ import {
   Truck,
 } from "lucide-react";
 import "./ProductCheckout.css";
+import MockPay from "./MockPay";
+import * as payApi from "./api/payments";
 
 /* ───────── 설정값 (여기만 바꾸면 금액 규칙이 바뀜) ───────── */
 const SEASON_RATE = 0.2; // 홀리데이 시즌 할인율 (0으로 두면 할인 없음)
@@ -47,7 +48,6 @@ const EASY_PAYS = [
   { key: "kakao", label: "kakaopay", sub: "카카오페이" },
   { key: "naver", label: "N Pay", sub: "네이버페이" },
   { key: "toss", label: "toss pay", sub: "토스페이" },
-  { key: "apple", label: "Apple Pay", sub: "애플페이" },
 ];
 const MEMOS = [
   "크리스마스 이브(12/24)까지 안전 도착 부탁드려요",
@@ -138,6 +138,8 @@ export default function ProductCheckout({
   onContinue,
   onHome,
   onMyPage,
+  fromCart, // 장바구니 결제인지 (결제 후 장바구니 정리용)
+  doneOrder, // 결제사에서 돌아온 직후 바로 '주문 완료' 화면을 보여줄 때
 }) {
   const [lines, setLines] = useState(() => toLines(items, item));
   const [failedImgs, setFailedImgs] = useState({});
@@ -156,14 +158,14 @@ export default function ProductCheckout({
   const [coupon, setCoupon] = useState("welcome15");
   const [mileage] = useState(getMileage);
   const [pointStr, setPointStr] = useState("");
-  const [method, setMethod] = useState("kakao"); // kakao|naver|toss|apple|card|bank
+  const [method, setMethod] = useState("kakao"); // kakao|naver|toss|card
   const [card, setCard] = useState({ no: "", exp: "", cvc: "" });
-  const [cash, setCash] = useState(false);
+  const [sheet, setSheet] = useState(false); // 카카오/네이버/토스 모의 결제창
   const [agree, setAgree] = useState({ terms: false, privacy: false });
   const [left, setLeft] = useState(HOLD_SEC);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(null);
+  const [done, setDone] = useState(doneOrder || null);
   const timer = useRef(null);
 
   // 기본 배송지 탭이면 저장된 기본 배송지를 채워줌 (없으면 이름만)
@@ -252,8 +254,9 @@ export default function ProductCheckout({
       ),
     );
 
-  const methodGroup =
-    method === "card" ? "card" : method === "bank" ? "bank" : "easy";
+  const methodGroup = method === "card" ? "card" : "easy";
+  // 실제 결제 연동(토스페이먼츠/카카오페이) 사용 여부. 키가 없으면 기존처럼 모의 결제로 동작해요.
+  const realPay = !payApi.isMockProvider(method);
 
   const pay = (e) => {
     e.preventDefault();
@@ -266,7 +269,7 @@ export default function ProductCheckout({
     if (!/^01\d-\d{3,4}-\d{4}$/.test(f.phone))
       return setErr("휴대폰 번호를 확인해주세요. (예: 010-1234-5678)");
     if (!f.addr.trim()) return setErr("배송 주소를 입력해주세요.");
-    if (method === "card") {
+    if (method === "card" && !realPay) {
       if (card.no.replace(/\s/g, "").length !== 16)
         return setErr("카드번호 16자리를 입력해주세요.");
       if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(card.exp))
@@ -275,49 +278,128 @@ export default function ProductCheckout({
     }
     if (!allAgree) return setErr("필수 약관에 모두 동의해주세요.");
 
+    if (realPay) {
+      startRealPay();
+      return;
+    }
+    if (methodGroup === "easy") {
+      setSheet(true); // 카카오페이·네이버페이·토스페이 모의 결제창을 띄움
+      return;
+    }
     setBusy(true);
-    timer.current = setTimeout(() => {
-      const order = {
-        no: "NM" + Date.now().toString().slice(-8),
-        total: finalPay,
-        qty,
-        name:
-          lines.length > 1
-            ? `${lines[0].name} 외 ${lines.length - 1}건`
-            : lines[0]?.name || "",
-        img: lines[0]?.img,
-        items: lines.map((l) => ({
-          id: l.id,
-          name: l.name,
-          price: l.price,
-          img: l.img,
-          qty: l.qty,
-        })),
-        method: methodGroup,
-        easy: methodGroup === "easy" ? method : undefined,
-        wrap: pack === "signature",
-        pack,
-        giftMsg: giftMsg.trim(),
-        usedPoint: usePoint,
-        coupon: couponOff > 0 ? cp.label : "",
-        couponOff,
-        at: Date.now(),
-        recv: f.name.trim(),
-        addr: `${f.zip ? `(${f.zip}) ` : ""}${f.addr.trim()} ${f.addr2.trim()}`.trim(),
-        memo: f.memo === "직접 입력" ? memoCustom : f.memo,
-      };
-      onPaid?.(order);
-      setDone(order);
+    timer.current = setTimeout(finishOrder, 1300);
+  };
+
+  // 주문 객체 (주문번호를 넘기면 그 번호로, 아니면 임시 번호로)
+  const buildOrder = (orderNo) => {
+    const order = {
+      no: orderNo || "NM" + Date.now().toString().slice(-8),
+      total: finalPay,
+      qty,
+      name:
+        lines.length > 1
+          ? `${lines[0].name} 외 ${lines.length - 1}건`
+          : lines[0]?.name || "",
+      img: lines[0]?.img,
+      items: lines.map((l) => ({
+        id: l.id,
+        name: l.name,
+        price: l.price,
+        img: l.img,
+        qty: l.qty,
+      })),
+      method: methodGroup,
+      easy: methodGroup === "easy" ? method : undefined,
+      wrap: pack === "signature",
+      pack,
+      giftMsg: giftMsg.trim(),
+      usedPoint: usePoint,
+      coupon: couponOff > 0 ? cp.label : "",
+      couponOff,
+      at: Date.now(),
+      recv: f.name.trim(),
+      addr: `${f.zip ? `(${f.zip}) ` : ""}${f.addr.trim()} ${f.addr2.trim()}`.trim(),
+      memo: f.memo === "직접 입력" ? memoCustom : f.memo,
+    };
+    return order;
+  };
+
+  // 결제창에서 뒤로가기로 돌아오면 '결제 처리 중' 상태를 풀어줘요
+  useEffect(() => {
+    const onShow = (e) => e.persisted && setBusy(false);
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
+  // 결제가 승인되면 주문을 확정하고 완료 화면으로 (모의 결제 / 카드 모의)
+  const finishOrder = () => {
+    const order = buildOrder();
+    onPaid?.(order);
+    setDone(order);
+    setBusy(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setSheet(false);
+  };
+
+  // ── 실제 결제: 서버에 주문/금액 저장 → 결제사 결제창 → (돌아오면 App 에서 서버 승인) ──
+  const startRealPay = async () => {
+    setBusy(true);
+    const provider = method === "kakao" ? "kakao" : "toss";
+    const orderName = (
+      lines.length > 1
+        ? `${lines[0].name} 외 ${lines.length - 1}건`
+        : lines[0]?.name || "주문"
+    ).slice(0, 100);
+    const snapshot = lines.map((l) => ({
+      id: l.id,
+      name: l.name,
+      price: l.price,
+      img: l.img,
+      qty: l.qty,
+      cat: l.cat,
+      desc: l.desc,
+    }));
+    try {
+      const created = await payApi.createOrder({
+        orderName,
+        amount: Math.round(finalPay),
+        provider,
+        items: snapshot,
+      });
+      // 결제사 화면에 다녀오면 페이지가 새로 로드되니, 주문 정보를 잠깐 저장해둬요
+      payApi.savePending({
+        orderId: created.orderId,
+        provider,
+        order: buildOrder(created.orderId),
+        items: snapshot,
+        fromCart: !!fromCart,
+      });
+      if (provider === "kakao") {
+        const r = await payApi.readyKakao(created.orderId, payApi.isMobile());
+        window.location.href = r.redirectUrl;
+        return;
+      }
+      await payApi.requestToss({
+        orderId: created.orderId,
+        orderName: created.orderName,
+        amount: created.amount,
+        easyPay: { toss: "토스페이", naver: "네이버페이" }[method],
+        customerName: f.name.trim(),
+        customerEmail: user?.email,
+      });
+      // 성공하면 결제사가 successUrl 로 이동시켜요 (여기서 더 할 일 없음)
+    } catch (e) {
+      payApi.clearPending();
       setBusy(false);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 1300);
+      setErr(payApi.friendlyError(e));
+    }
   };
 
   const methodLabel = {
     card: "신용·체크카드",
     easy: "간편결제",
-    bank: "무통장입금",
   };
+  const easyName = (k) => EASY_PAYS.find((x) => x.key === k)?.sub;
 
   const Steps = ({ now }) => (
     <ol className="co-steps" aria-label="주문 단계">
@@ -376,7 +458,11 @@ export default function ProductCheckout({
               </div>
               <div>
                 <span>결제수단</span>
-                <b>{methodLabel[done.method]}</b>
+                <b>
+                  {done.method === "easy"
+                    ? easyName(done.easy) || methodLabel.easy
+                    : methodLabel[done.method]}
+                </b>
               </div>
               <div>
                 <span>배송지</span>
@@ -773,7 +859,7 @@ export default function ProductCheckout({
                 </em>
               </header>
               <p className="co-label">간편 결제 (원클릭 페이)</p>
-              <div className="co-easy" role="radiogroup">
+              <div className="co-easy is-3" role="radiogroup">
                 {EASY_PAYS.map((p) => (
                   <button
                     key={p.key}
@@ -788,7 +874,11 @@ export default function ProductCheckout({
                   </button>
                 ))}
               </div>
-              <div className="co-methods" role="radiogroup">
+              <div
+                className="co-methods"
+                role="radiogroup"
+                style={{ gridTemplateColumns: "1fr" }}
+              >
                 <button
                   type="button"
                   role="radio"
@@ -802,23 +892,20 @@ export default function ProductCheckout({
                     <small>주요 카드사 최대 12개월 무이자</small>
                   </span>
                 </button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={method === "bank"}
-                  className={method === "bank" ? "is-on" : ""}
-                  onClick={() => setMethod("bank")}
-                >
-                  <Landmark size={18} />
-                  <span>
-                    <b>무통장 가상계좌</b>
-                    <small className="is-red">
-                      크리스마스 한정 1% 추가 적립
-                    </small>
-                  </span>
-                </button>
               </div>
-              {method === "card" && (
+              {method === "card" && realPay && (
+                <p
+                  style={{
+                    margin: "12px 2px 0",
+                    fontSize: 13,
+                    color: "#6c685f",
+                  }}
+                >
+                  결제하기를 누르면 토스페이먼츠 결제창이 열려요. 카드 정보는
+                  결제창에서 입력해요.
+                </p>
+              )}
+              {method === "card" && !realPay && (
                 <div className="co-cardbox">
                   <label className="co-field">
                     카드번호
@@ -856,28 +943,6 @@ export default function ProductCheckout({
                   </div>
                 </div>
               )}
-              {method === "bank" && (
-                <p className="co-bank">
-                  <b>국민은행 123-456-789012</b> 예금주 · 크리스마스마켓
-                  <br />
-                  <small>
-                    입금자명은 받는 분 성함으로 처리되며, 주문 후 24시간 안에
-                    입금해주세요.
-                  </small>
-                </p>
-              )}
-              <div className="co-cash">
-                <label className="co-check">
-                  <input
-                    type="checkbox"
-                    checked={cash}
-                    onChange={(e) => setCash(e.target.checked)}
-                  />
-                  <span className="co-box">{cash && <Check size={12} />}</span>{" "}
-                  현금영수증 및 세금계산서 신청
-                </label>
-                <small>개인소득공제 / 지출증빙용</small>
-              </div>
             </section>
           </div>
 
@@ -1009,6 +1074,21 @@ export default function ProductCheckout({
                 </p>
               )}
 
+              {realPay && payApi.TEST_MODE && (
+                <p
+                  style={{
+                    margin: "0 0 10px",
+                    padding: "8px 12px",
+                    borderRadius: 8,
+                    background: "#fff7e0",
+                    color: "#8a6314",
+                    fontSize: 12,
+                    textAlign: "center",
+                  }}
+                >
+                  테스트 결제 모드예요 · 실제로 결제되지 않아요
+                </p>
+              )}
               <button type="submit" className="co-pay" disabled={busy}>
                 {!user ? (
                   "로그인하고 결제하기"
@@ -1026,6 +1106,9 @@ export default function ProductCheckout({
                 이브 전 도착)
               </p>
               <div className="co-trust">
+                <span>
+                  <ShieldCheck size={13} /> TLS 1.3 암호화 보호
+                </span>
                 <span>
                   <RotateCcw size={13} /> 7일 이내 안심 반품
                 </span>
@@ -1105,6 +1188,25 @@ export default function ProductCheckout({
           </aside>
         </form>
       </div>
+
+      {sheet && (
+        <MockPay
+          provider={method}
+          amount={finalPay}
+          orderName={
+            lines.length > 1
+              ? `${lines[0].name} 외 ${lines.length - 1}건`
+              : lines[0]?.name || ""
+          }
+          onCancel={() => {
+            setSheet(false);
+            setErr(
+              `${easyName(method) || "간편결제"} 결제를 취소했어요. 다시 시도해주세요.`,
+            );
+          }}
+          onSuccess={finishOrder}
+        />
+      )}
     </div>
   );
 }

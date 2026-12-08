@@ -1,0 +1,279 @@
+/* ───── 모의 결제창 (카카오페이 / 네이버페이 / 토스페이) ───── */
+.mp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.55);
+  font-family: "Noto Sans KR", "DM Sans", sans-serif;
+}
+.mp-sheet {
+  --mp-bg: #fee500;
+  --mp-fg: #191919;
+  --mp-dot: #191919;
+  width: min(380px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  border-radius: 18px;
+  background: #fff;
+  color: #222;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  outline: none;
+}
+.mp-sheet *,
+.mp-sheet *::before,
+.mp-sheet *::after {
+  box-sizing: border-box;
+}
+.mp-sheet button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+}
+.mp-sheet.is-kakao {
+  --mp-bg: #fee500;
+  --mp-fg: #191919;
+  --mp-dot: #191919;
+}
+.mp-sheet.is-naver {
+  --mp-bg: #03c75a;
+  --mp-fg: #fff;
+  --mp-dot: #03c75a;
+}
+.mp-sheet.is-toss {
+  --mp-bg: #0064ff;
+  --mp-fg: #fff;
+  --mp-dot: #0064ff;
+}
+
+.mp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  background: var(--mp-bg);
+  color: var(--mp-fg);
+}
+.mp-head b {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.mp-x {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mp-fg);
+}
+.mp-x:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+.mp-test {
+  margin: 0;
+  padding: 7px 18px;
+  background: #f6f6f6;
+  color: #7b7b7b;
+  font-size: 11px;
+  text-align: center;
+}
+
+.mp-body {
+  padding: 22px 20px 20px;
+}
+.mp-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 44px 20px 48px;
+  text-align: center;
+}
+
+.mp-info {
+  margin: 0 0 18px;
+  display: grid;
+  gap: 12px;
+}
+.mp-info div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+.mp-info dt {
+  color: #8a8a8a;
+  flex: 0 0 auto;
+}
+.mp-info dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 500;
+  word-break: keep-all;
+}
+.mp-amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 18px;
+  padding-top: 16px;
+  border-top: 1px solid #eee;
+  font-size: 13px;
+}
+.mp-amount b {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.mp-main {
+  width: 100%;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--mp-bg);
+  color: var(--mp-fg);
+  font-size: 16px;
+  font-weight: 700;
+}
+.mp-main:hover {
+  filter: brightness(0.96);
+}
+.mp-sub {
+  width: 100%;
+  margin-top: 8px;
+  height: 42px;
+  background: transparent;
+  color: #8a8a8a;
+  font-size: 13px;
+}
+.mp-sub:hover {
+  color: #444;
+}
+
+.mp-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.mp-hint {
+  margin: 6px 0 0;
+  text-align: center;
+  color: #9a9a9a;
+  font-size: 12px;
+}
+.mp-dots {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 22px 0 22px;
+}
+.mp-dots i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #d6d6d6;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+.mp-dots i.is-on {
+  background: var(--mp-dot);
+  border-color: var(--mp-dot);
+}
+.mp-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.mp-pad button {
+  height: 54px;
+  border-radius: 12px;
+  background: #f4f4f4;
+  color: #222;
+  font-size: 21px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+.mp-pad button:hover {
+  background: #eaeaea;
+}
+.mp-pad button:active {
+  background: #dedede;
+}
+.mp-pad button.is-fn {
+  background: transparent;
+  color: #777;
+  font-size: 13px;
+  font-weight: 500;
+}
+.mp-pad button:focus-visible,
+.mp-main:focus-visible,
+.mp-sub:focus-visible,
+.mp-x:focus-visible {
+  outline: 2px solid #191919;
+  outline-offset: 2px;
+}
+
+.mp-spin {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 4px solid #eee;
+  border-top-color: var(--mp-dot);
+  animation: mp-rot 0.8s linear infinite;
+}
+.mp-check {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--mp-bg);
+  color: var(--mp-fg);
+  animation: mp-pop 0.35s ease-out;
+}
+@keyframes mp-rot {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes mp-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .mp-overlay {
+    align-items: end;
+    padding: 0;
+  }
+  .mp-sheet {
+    width: 100%;
+    border-radius: 18px 18px 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-spin,
+  .mp-check {
+    animation: none;
+  }
+}
+
+/* 결제수단: 간편결제가 3개(카카오/네이버/토스)일 때 한 줄에 맞춤 (ProductCheckout 의 .co-easy 보강) */
+.co-easy.is-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
