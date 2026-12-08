@@ -5,11 +5,11 @@ import { request } from "./auth";
 
 const env = import.meta.env || {};
 
-/** real 이면 실제 결제 연동, 아니면(기본) 모의 결제창 */
-export const PAYMENT_REAL = env.VITE_PAYMENT_MODE === "real";
+/** 기본은 실제 결제 연동(토스페이먼츠/카카오페이 결제창). 개발 중 연습용 가짜 창이 필요하면 VITE_PAYMENT_MODE=mock */
+export const PAYMENT_REAL = env.VITE_PAYMENT_MODE !== "mock";
 const TOSS_CLIENT_KEY = env.VITE_TOSS_CLIENT_KEY || "";
-/** 실제 연동 대신 모의 결제창을 쓸 결제수단 (기본: 네이버페이는 계약 없이는 테스트가 어려워서 모의) */
-const MOCK_PROVIDERS = (env.VITE_MOCK_PROVIDERS ?? "naver")
+/** (선택) 실제 연동 대신 모의 결제창을 쓸 결제수단. 예: VITE_MOCK_PROVIDERS=naver (기본: 없음) */
+const MOCK_PROVIDERS = (env.VITE_MOCK_PROVIDERS ?? "")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
@@ -141,6 +141,12 @@ export async function requestToss({
 export function friendlyError(e) {
   if (e?.code === "USER_CANCEL" || e?.code === "PAY_PROCESS_CANCELED") {
     return "결제를 취소했어요.";
+  }
+  if (e?.status === 404) {
+    return "서버에 결제 API가 없어요. 백엔드를 최신 코드로 배포했는지 확인해주세요.";
+  }
+  if (e?.status === 401) {
+    return "로그인이 필요해요. 로그인한 뒤 다시 결제해주세요.";
   }
   return e?.message || "결제를 시작하지 못했어요. 잠시 후 다시 시도해주세요.";
 }
