@@ -1,4 +1,0 @@
-# 이 파일을 kakao-local.yml 로 복사해서 실제 값을 넣어주세요. (kakao-local.yml 은 git 에 올라가지 않아요)
-kakao:
-  client-id: 여기에_REST_API_키
-  client-secret: 여기에_클라이언트_시크릿   # 클라이언트 시크릿을 쓰지 않으면 비워두기

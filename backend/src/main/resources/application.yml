@@ -1,13 +1,13 @@
 server:
-  port: ${PORT:8080}   # 배포 서버가 PORT 를 정해주면 그걸 사용
+  port: ${PORT:8080} # 배포 서버가 PORT 를 정해주면 그걸 사용
   servlet:
     session:
-      timeout: 30d          # 로그인 유지 기간
-      persistent: true      # 서버를 껐다 켜도 세션 유지 (정상 종료 시 파일로 저장)
+      timeout: 30d # 로그인 유지 기간
+      persistent: true # 서버를 껐다 켜도 세션 유지 (정상 종료 시 파일로 저장)
       cookie:
-        http-only: true     # JS에서 쿠키를 못 읽게 (XSS 방어)
+        http-only: true # JS에서 쿠키를 못 읽게 (XSS 방어)
         same-site: lax
-        max-age: 30d        # 브라우저를 껐다 켜도 쿠키 유지
+        max-age: 30d # 브라우저를 껐다 켜도 쿠키 유지
 
 spring:
   config:
@@ -20,7 +20,7 @@ spring:
     password:
   jpa:
     hibernate:
-      ddl-auto: update      # 개발용. 운영에서는 Flyway 등 마이그레이션 사용 권장
+      ddl-auto: update # 개발용. 운영에서는 Flyway 등 마이그레이션 사용 권장
     open-in-view: false
 
 # ── 카카오 로그인 ──
@@ -41,3 +41,7 @@ app:
 #     url: jdbc:mysql://localhost:3306/christmas_market?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
 #     username: root
 #     password: 비밀번호
+
+# ── 결제 (키는 서버에만 두고, 프론트/깃에 올리지 않아요) ──
+toss:
+  secret-key: ${TOSS_SECRET_KEY:}
