@@ -117,9 +117,6 @@ export async function requestToss({
     );
   }
   const TossPayments = await loadTossSdk();
-  const payment = TossPayments(TOSS_CLIENT_KEY).payment({
-    customerKey: customerKey(),
-  });
   const params = {
     method: "CARD",
     amount: { currency: "KRW", value: amount },
@@ -134,7 +131,21 @@ export async function requestToss({
   if (customerEmail && !customerEmail.endsWith("@kakao.local")) {
     params.customerEmail = customerEmail;
   }
-  await payment.requestPayment(params);
+  try {
+    const payment = TossPayments(TOSS_CLIENT_KEY).payment({
+      customerKey: customerKey(),
+    });
+    await payment.requestPayment(params);
+  } catch (e) {
+    if (e?.code === "USER_CANCEL" || e?.code === "PAY_PROCESS_CANCELED")
+      throw e;
+    // 어떤 키로 요청했는지 앞 8글자(test_ck_ / test_gck 구분용)만 같이 보여줘요. 키 전체는 노출되지 않아요.
+    const err = new Error(
+      `${e?.message || "결제창을 열지 못했어요."} (${e?.code || "ERROR"} · 사용한 키: ${TOSS_CLIENT_KEY.slice(0, 8)}…)`,
+    );
+    err.code = e?.code;
+    throw err;
+  }
 }
 
 /** 사용자에게 보여줄 에러 문구 */
