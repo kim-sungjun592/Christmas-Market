@@ -102,6 +102,75 @@ function customerKey() {
   return k;
 }
 
+/** [진단용] 토스 SDK 가 내부적으로 보내는 요청이 거절(4xx/5xx)당했을 때, 그 응답 내용을 잡아서
+ *  화면 오류 문구에 같이 보여줘요. (토스가 돌려준 code/message 에는 비밀 값이 없어요) */
+function captureTossErrors() {
+  const seen = [];
+  const isToss = (u) =>
+    /tosspayments\.com|toss\.im|payment-parameters/i.test(String(u || ""));
+  const short = (u) =>
+    String(u || "")
+      .split("?")[0]
+      .split("/")
+      .slice(-2)
+      .join("/");
+  const origFetch = typeof window.fetch === "function" ? window.fetch : null;
+  const XHR = window.XMLHttpRequest;
+  const origOpen = XHR?.prototype?.open;
+  const origSend = XHR?.prototype?.send;
+
+  if (origFetch) {
+    window.fetch = async function (...args) {
+      const res = await origFetch.apply(this, args);
+      try {
+        const url = typeof args[0] === "string" ? args[0] : args[0]?.url;
+        if (!res.ok && isToss(url)) {
+          res
+            .clone()
+            .text()
+            .then((t) =>
+              seen.push(`${res.status} ${short(url)} ${t.slice(0, 200)}`),
+            )
+            .catch(() => {});
+        }
+      } catch {
+        /* 진단용이라 실패해도 무시 */
+      }
+      return res;
+    };
+  }
+  if (XHR) {
+    XHR.prototype.open = function (method, url, ...rest) {
+      this.__tossUrl = url;
+      return origOpen.call(this, method, url, ...rest);
+    };
+    XHR.prototype.send = function (...a) {
+      this.addEventListener("loadend", () => {
+        try {
+          if (this.status >= 400 && isToss(this.__tossUrl)) {
+            seen.push(
+              `${this.status} ${short(this.__tossUrl)} ${String(this.responseText).slice(0, 200)}`,
+            );
+          }
+        } catch {
+          /* 무시 */
+        }
+      });
+      return origSend.apply(this, a);
+    };
+  }
+  return {
+    seen,
+    restore() {
+      if (origFetch) window.fetch = origFetch;
+      if (XHR) {
+        XHR.prototype.open = origOpen;
+        XHR.prototype.send = origSend;
+      }
+    },
+  };
+}
+
 /** 토스페이먼츠 결제창 열기. easyPay 가 있으면 해당 간편결제 앱을 바로 열어요 ("토스페이" | "네이버페이") */
 export async function requestToss({
   orderId,
@@ -131,6 +200,7 @@ export async function requestToss({
   if (customerEmail && !customerEmail.endsWith("@kakao.local")) {
     params.customerEmail = customerEmail;
   }
+  const cap = captureTossErrors();
   try {
     const payment = TossPayments(TOSS_CLIENT_KEY).payment({
       customerKey: customerKey(),
@@ -139,12 +209,18 @@ export async function requestToss({
   } catch (e) {
     if (e?.code === "USER_CANCEL" || e?.code === "PAY_PROCESS_CANCELED")
       throw e;
+    await new Promise((r) => setTimeout(r, 250)); // 응답 본문을 읽을 시간
+    const extra = cap.seen.length
+      ? ` · 토스 응답: ${cap.seen.join(" | ").slice(0, 400)}`
+      : "";
     // 어떤 키로 요청했는지 앞 8글자(test_ck_ / test_gck 구분용)만 같이 보여줘요. 키 전체는 노출되지 않아요.
     const err = new Error(
-      `${e?.message || "결제창을 열지 못했어요."} (${e?.code || "ERROR"} · 사용한 키: ${TOSS_CLIENT_KEY.slice(0, 8)}…)`,
+      `${e?.message || "결제창을 열지 못했어요."} (${e?.code || "ERROR"} · 사용한 키: ${TOSS_CLIENT_KEY.slice(0, 8)}…${extra})`,
     );
     err.code = e?.code;
     throw err;
+  } finally {
+    cap.restore();
   }
 }
 
